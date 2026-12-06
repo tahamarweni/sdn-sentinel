@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Detection and response pipeline</title>
+<link rel="stylesheet" href="_diagram.css"><script src="_diagram.js"></script>
+<style>
+  .step { display: inline-block; font-size: 11.6px; font-weight: 600; padding: 5px 10px; border-radius: 8px; background: #fef3c7; color: #92400e; margin: 8px 6px 0 0; }
+  .step i { font-style: normal; color: #b45309; font-weight: 800; margin-right: 4px; }
+</style></head>
+<body>
+<div id="d" class="diagram" style="width:1340px;height:900px">
+  <div class="hdr"><h1>Detection and response pipeline</h1>
+    <p>From a mirrored packet to a human-approved, verified, self-expiring OpenFlow rule. Every service on the right runs on VM2.</p></div>
+
+  <div class="grp tint-net solid" style="left:30px;top:130px;width:230px;height:680px"><span class="glabel">VM1 · OVS fabric</span></div>
+  <div class="box net" id="core" style="left:45px;top:200px;width:200px"><b>Cores s0 / s6</b><small>Mirror port 99 → GRE keys 100 / 106. Original traffic never goes through VM2.</small></div>
+  <div class="box net" id="access" style="left:45px;top:585px;width:200px"><b>Attacker's access switch</b><small>Ingress table 0, where the drop rule is installed.</small></div>
+
+  <div class="grp tint-sec" style="left:290px;top:130px;width:1020px;height:330px"><span class="glabel">DETECT <em>· passive, never touches the forwarding path</em></span></div>
+  <div class="box sec" id="sens" style="left:310px;top:215px;width:180px"><b>Capture sensors</b><small>gretap <code>mir-s0</code> / <code>mir-s6</code>, AF_PACKET</small></div>
+  <div class="box sec" id="suri" style="left:540px;top:160px;width:230px"><b>Suricata IDS</b><small>ET Open + lab rules, refreshed by a timer → <code>eve.json</code> alerts</small></div>
+  <div class="box ml" id="det" style="left:540px;top:290px;width:230px"><b>Behavioural detector</b><small>37 features per source every 5 s. Thresholds + random forest (p ≥ 0.6). 30 s cooldown.</small></div>
+  <div class="box data" id="col" style="left:820px;top:160px;width:220px"><b>Collector</b><small>The only database writer: alerts, detections, flow stats, sensor health → SQLite (WAL)</small></div>
+  <div class="box resp" id="cor" style="left:820px;top:300px;width:220px"><b>Correlator · every 1 s</b><small>Groups alerts into incidents. Picks the action from the response policy. Refuses critical targets.</small></div>
+  <div class="box net" id="api" style="left:1090px;top:225px;width:205px"><b>SOC API + web app</b><small>Security events, Detection lab and Incidents pages. Pending-approval badge.</small></div>
+
+  <div class="grp tint-resp" style="left:290px;top:500px;width:1020px;height:310px"><span class="glabel">RESPOND <em>· nothing reaches a switch without a human decision</em></span></div>
+  <div class="box resp" id="op" style="left:1090px;top:560px;width:205px"><b>Operator decision</b><small>Approve with a duration (≤ 60 s), reject or roll back. Confirmation dialog. Audited. Viewers get 403.</small></div>
+  <div class="box resp" id="wrk" style="left:330px;top:560px;width:640px"><b>Mitigation worker <span style="font-weight:500;color:var(--muted)">(inside the OS-Ken controller, one at a time)</span></b>
+    <small>Exact-match drop rule: in_port, IPv4 pair, protocol (+ TCP port). Priority 210/220, cookie <code>0x40…&lt;seq&gt;</code>, <code>hard_timeout</code> = duration.</small>
+    <span class="step"><i>1</i>install FlowMod</span><span class="step"><i>2</i>verify by cookie → ACTIVE</span><span class="step"><i>3</i>timeout / roll back</span><span class="step"><i>4</i>verify absence</span></div>
+
+  <div class="note-box" style="left:330px;top:712px;width:965px">
+    <b>Measured on A03 (ICMP flood, real traffic):</b> approval → rule verified on the switch in <b>0.69 s</b> · <b>100 %</b> of attack packets dropped while active (3,400 sent, 0 replies) ·
+    hard timeout after 20.03 s, absence verified 0.52 s later · <b>0 %</b> loss after removal · a rejected request (A04) produced no FlowMod.
+  </div>
+
+  <div class="legend" data-legend="mirror=mirror copies; sec=alerts / detections; data=database; resp=incident and action flow; ctl=OpenFlow messages"
+       data-note="Every state change is a compare-and-set in SQLite"></div>
+</div>
+<script>
+render([
+  { f: 'core', fs: 'r', t: 'sens', ts: 'l', k: 'mirror' },
+  { f: 'sens', fs: 'r', t: 'suri', ts: 'l', k: 'sec', via: 515 },
+  { f: 'sens', fs: 'r', t: 'det', ts: 'l', k: 'sec', via: 515 },
+  { f: 'suri', fs: 'r', t: 'col', ts: 'l', k: 'sec', label: 'alerts' },
+  { f: 'det', fs: 'r', t: 'col', ts: 'l', to: 0.8, k: 'sec', via: 795, label: 'detections', lp: 0.3 },
+  { f: 'col', fs: 'b', t: 'cor', ts: 't', k: 'data', label: 'new rows', x: 930 },
+  { f: 'col', fs: 'r', t: 'api', ts: 'l', to: 0.3, k: 'data', via: 1065 },
+  { f: 'cor', fs: 'r', t: 'api', ts: 'l', to: 0.75, k: 'resp', via: 1065 },
+  { f: 'api', fs: 'b', t: 'op', ts: 't', k: 'resp', label: 'incident +\npending request', x: 1192 },
+  { f: 'op', fs: 'l', t: 'wrk', ts: 'r', k: 'resp', label: 'APPROVED\n(CAS)', fo: 0.3, to: 0.3, y: 600 },
+  { f: 'wrk', fs: 'l', t: 'access', ts: 'r', k: 'ctl', label: 'FlowMod (drop)', y: 605, lp: 0.5 },
+  { f: 'access', fs: 'r', t: 'wrk', ts: 'l', k: 'ctl', label: 'stats · removed', y: 660, lp: 0.5 },
+  { f: 'wrk', fs: 't', t: 'cor', ts: 'b', k: 'data', label: 'status + evidence', x: 930 },
+]);
+</script>
+</body></html>

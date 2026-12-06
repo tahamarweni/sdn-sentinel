@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>SDN fabric and segmentation</title>
+<link rel="stylesheet" href="_diagram.css"><script src="_diagram.js"></script>
+<style>
+  .sw b { font-size: 15px; } .sw small { font-size: 11.5px; }
+  .zone { padding: 10px 12px 12px; }
+  .zone .h { display: flex; justify-content: space-between; align-items: baseline; }
+  .zone .h b { font-size: 14px; display: inline; }
+  .zone .vl { font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px; color: #fff; }
+  .zone .net { font-family: "DejaVu Sans Mono", monospace; font-size: 10.6px; color: var(--muted); margin: 2px 0 8px; white-space: nowrap; }
+  .zone .host { display: flex; gap: 6px; align-items: baseline; font-size: 12.2px; padding: 4px 0; border-top: 1px solid #eef2f7; }
+  .zone .host span:first-child { font-weight: 700; min-width: 56px; }
+  .zone .host .ip { font-family: "DejaVu Sans Mono", monospace; font-size: 11.3px; color: var(--ink2); min-width: 34px; }
+  .zone .host .svc { color: var(--muted); font-size: 11.5px; }
+  .zone .host.r1 span:first-child { color: var(--deny); }
+  .zone .host.probe { color: var(--muted); }
+  table.pol { border-collapse: collapse; width: 100%; font-size: 12.2px; }
+  table.pol td { padding: 3.5px 8px; border-top: 1px solid #e8edf3; vertical-align: top; }
+  table.pol td.id { font-family: "DejaVu Sans Mono", monospace; font-size: 11px; color: var(--muted); width: 86px; white-space: nowrap; }
+  .ok { color: #047857; font-weight: 700; } .no { color: #b91c1c; font-weight: 700; }
+</style></head>
+<body>
+<div id="d" class="diagram" style="width:1340px;height:1110px">
+  <div class="hdr"><h1>SDN fabric and network segmentation</h1>
+    <p>VM1 · Mininet + Open vSwitch, driven by the OS-Ken controller on VM2. Source of truth: <code>config/lab.yaml</code>, <code>config/policies.yaml</code>.</p></div>
+
+  <div class="box c" id="ctl" style="left:420px;top:112px;width:500px"><b>OS-Ken OpenFlow 1.3 controller · VM2</b>
+    <small>Controls all 7 switches. Loop-free shortest paths (s0 cost 1, s6 cost 10). Reroutes in 16–52 ms when a link or core fails. Installs mitigation rules.</small></div>
+
+  <div class="box sec" id="mir0" style="left:40px;top:262px;width:280px"><b>Mirror → <code>mir-s0</code></b><small>OVS port 99 · GRE key 100 → Suricata + detector on VM2</small></div>
+  <div class="box sec" id="mir6" style="left:1020px;top:262px;width:280px"><b>Mirror → <code>mir-s6</code></b><small>OVS port 99 · GRE key 106 · carries traffic during failover</small></div>
+  <div class="box round net sw" id="s0" style="left:410px;top:270px;width:210px"><b>s0 · Core A</b><small>preferred · DPID …01</small></div>
+  <div class="box round aws sw" id="s6" style="left:720px;top:270px;width:210px"><b>s6 · Core B</b><small>backup · DPID …02</small></div>
+
+  <div id="access"></div>
+
+  <div class="note-box" style="left:40px;top:800px;width:1260px;padding:12px 16px">
+    <b>Inter-zone firewall on r1 (nftables, generated from <code>policies.yaml</code>)</b> · default <span class="no">DROP</span>, established/related accepted, denied packets logged.
+    OpenFlow never installs a path between zones that bypasses r1. Checked by 16/16 conformance probes, also with core s0 down.
+    <table class="pol" style="margin-top:8px">
+      <tr><td class="id">FW-010</td><td><span class="ok">allow</span> USERS → web1 tcp 80, 443</td><td class="id">FW-040</td><td><span class="ok">allow</span> EXTERNAL → web1 tcp 80, 443 (published web service)</td></tr>
+      <tr><td class="id">FW-020/021</td><td><span class="ok">allow</span> USERS → app1 icmp, tcp 80</td><td class="id">FW-041</td><td><span class="no">deny</span> EXTERNAL → SERVERS, ADMIN, USERS (any protocol)</td></tr>
+      <tr><td class="id">FW-030</td><td><span class="no">deny</span> USERS → db1 tcp 5432</td><td class="id">FW-050</td><td><span class="ok">allow</span> ADMIN → app1, db1, backup1, web1 tcp 22</td></tr>
+      <tr><td class="id">FW-031</td><td><span class="no">deny</span> DMZ → SERVERS tcp 5432</td><td class="id">FW-060/061</td><td><span class="ok">allow</span> any → dns1 udp/tcp 53</td></tr>
+      <tr><td class="id"></td><td class="id"></td><td>FW-900</td><td><span class="ok">allow</span> ext1 → web1 tcp 22: temporary, disabled by default, max 300 s (scenario A07)</td></tr>
+    </table>
+  </div>
+
+  <div class="legend" data-legend="net=primary uplink (cost 1); soft=backup uplink (cost 10); ctl=OpenFlow control; mirror=mirror copy (GRE)"
+       data-note="Hosts use port 11+ on their access switch · test probes t1 / t2 are on VLAN 99, never routed"></div>
+</div>
+<script>
+const ACCESS = [
+  { sw: 's1', name: 'USERS', vlan: 10, color: '#2563eb', net: '10.10.10.0/24', desc: 'users access',
+    hosts: [['u1', '.11', 'workstation'], ['u2', '.12', 'workstation'], ['u3', '.13', 'workstation'], ['t1', '.99.11', 'probe · VLAN 99', 'probe']] },
+  { sw: 's2', name: 'SERVERS', vlan: 20, color: '#0891b2', net: '10.10.20.0/24', desc: 'servers + r1 trunk',
+    hosts: [['app1', '.10', 'http · ssh'], ['db1', '.20', 'postgres · ssh'], ['backup1', '.30', 'ssh'], ['r1', 'p3', 'router · 802.1Q trunk', 'r1']] },
+  { sw: 's3', name: 'DMZ', vlan: 30, color: '#d97706', net: '10.10.30.0/24', desc: 'DMZ access',
+    hosts: [['web1', '.10', 'http · https · ssh'], ['dns1', '.53', 'dns udp/tcp']] },
+  { sw: 's4', name: 'ADMIN', vlan: 40, color: '#7c3aed', net: '10.10.40.0/24', desc: 'admin access',
+    hosts: [['admin1', '.10', 'admin workstation'], ['monitor1', '.20', 'monitoring']] },
+  { sw: 's5', name: 'EXTERNAL', vlan: 50, color: '#dc2626', net: '172.16.50.0/24', desc: 'simulated Internet',
+    hosts: [['ext1', '.10', 'external client'], ['ext2', '.11', 'external client'], ['t2', '.99.12', 'probe · VLAN 99', 'probe']] },
+];
+const root = document.getElementById('access');
+let html = '';
+ACCESS.forEach((z, i) => {
+  const cx = 145 + i * 262.5;
+  html += `<div class="box round net sw" id="${z.sw}" style="left:${cx - 85}px;top:478px;width:170px"><b>${z.sw}</b><small>${z.desc}</small></div>`;
+  html += `<div class="box zone" id="z${z.sw}" style="left:${cx - 117}px;top:600px;width:234px;border-left-color:${z.color}">
+    <div class="h"><b>${z.name}</b><span class="vl" style="background:${z.color}">VLAN ${z.vlan}</span></div>
+    <div class="net">${z.net} · gw ${z.net.replace(/\.0\/24$/, '.1')}</div>
+    ${z.hosts.map(h => `<div class="host ${h[3] || ''}"><span>${h[0]}</span><span class="ip">${h[1]}</span><span class="svc">${h[2]}</span></div>`).join('')}</div>`;
+});
+root.outerHTML = html;
+const A = [
+  { f: 's0', fs: 't', t: 'ctl', ts: 'b', to: 0.3, k: 'ctl', both: true, straight: true, label: 'OpenFlow 1.3 · TCP 6653', lp: 0.45 },
+  { f: 's6', fs: 't', t: 'ctl', ts: 'b', to: 0.7, k: 'ctl', both: true, straight: true },
+  { f: 's0', fs: 'l', t: 'mir0', ts: 'r', k: 'mirror' },
+  { f: 's6', fs: 'r', t: 'mir6', ts: 'l', k: 'mirror' },
+  { f: 's0', fs: 'r', t: 's6', ts: 'l', k: 'soft', plain: true, label: 'optional link (off)' },
+];
+ACCESS.forEach((z, i) => {
+  A.push({ f: 's0', fs: 'b', fo: 0.15 + i * 0.175, t: z.sw, ts: 't', to: 0.35, k: 'net', straight: true, plain: true, w: 2.4 });
+  A.push({ f: 's6', fs: 'b', fo: 0.15 + i * 0.175, t: z.sw, ts: 't', to: 0.65, k: 'soft', straight: true, plain: true });
+  A.push({ f: z.sw, fs: 'b', t: 'z' + z.sw, ts: 't', k: 'net', plain: true, w: 2.4 });
+});
+render(A);
+</script>
+</body></html>

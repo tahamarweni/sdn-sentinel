@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Deployment pipeline</title>
+<link rel="stylesheet" href="_diagram.css"><script src="_diagram.js"></script>
+<style>
+  .n { display: inline-flex; width: 22px; height: 22px; border-radius: 50%; background: var(--net); color: #fff; font-size: 12px; font-weight: 800;
+       align-items: center; justify-content: center; margin-right: 6px; vertical-align: 1px; }
+  .lap ul { padding-left: 0; list-style: none; } .lap li { padding: 3px 0; border-top: 1px solid #eef2f7; }
+  .lap li code { color: var(--ink); font-weight: 600; }
+</style></head>
+<body>
+<div id="d" class="diagram" style="width:1340px;height:900px">
+  <div class="hdr"><h1>Provisioning and release pipeline</h1>
+    <p>Everything is reproducible from the repository: Terraform builds the cloud, <code>deploy.sh</code> ships versioned releases, and the test suite checks the public site.</p></div>
+
+  <div class="box lap" id="lap" style="left:40px;top:150px;width:240px;height:690px"><b>Operator workstation</b><small>this repository + AWS CLI profile <code>sdn</code></small>
+    <ul>
+      <li><code>terraform apply</code><br><small>infra/aws/terraform</small></li>
+      <li><code>deploy.sh</code><br><small>build, package, install, health-check</small></li>
+      <li><code>deploy.sh rollback</code><br><small>previous release on both VMs</small></li>
+      <li><code>remote.sh vm1|vm2</code><br><small>run a command over SSM, no SSH</small></li>
+      <li><code>pytest</code><br><small>unit, integration and browser E2E</small></li>
+      <li><code>render_diagrams.py</code><br><small>these figures</small></li>
+    </ul></div>
+
+  <div class="grp tint-aws" style="left:320px;top:150px;width:990px;height:200px"><span class="glabel">1 · PROVISION <em>· Terraform, local state (git-ignored)</em></span></div>
+  <div class="box" id="tf" style="left:345px;top:205px;width:190px"><b>terraform apply</b><small>66 resources, one region, one plan</small></div>
+  <div class="box" id="res" style="left:580px;top:180px;width:440px"><b>AWS resources</b>
+    <span class="pill">VPC, 2 subnets</span><span class="pill">Internet + NAT gateway</span><span class="pill">security groups</span><span class="pill">Elastic IP</span>
+    <span class="pill net">edge t3.micro</span><span class="pill net">VM1, VM2 m7i-flex.large</span><span class="pill auth">Cognito pool + groups</span>
+    <span class="pill">SSM parameters</span><span class="pill">S3 bucket</span><span class="pill">IAM roles</span></div>
+  <div class="box" id="ci" style="left:1065px;top:180px;width:225px"><b>cloud-init</b><small>Edge: Caddy and TLS. VM1: OVS, Mininet, nftables. VM2: Suricata, sqlite, chrony. Kernel modules + sysctl.</small></div>
+
+  <div class="grp tint-net" style="left:320px;top:390px;width:990px;height:310px"><span class="glabel">2 · RELEASE <em>· infra/aws/scripts/deploy.sh</em></span></div>
+  <div class="box net" id="r1" style="left:340px;top:440px;width:178px"><b><span class="n">1</span>Web build</b><small>Source to S3, then <code>npm ci</code> + Vite build <strong>on VM2</strong> (checksum-verified Node). Result: web-dist.tgz.</small></div>
+  <div class="box net" id="r2" style="left:534px;top:440px;width:178px"><b><span class="n">2</span>Package</b><small><code>release.tgz</code>: src, config, deploy, reports. Named <code>&lt;UTC time&gt;-&lt;git sha&gt;</code>, sha256 stored as metadata.</small></div>
+  <div class="box" id="r3" style="left:728px;top:440px;width:178px"><b><span class="n" style="background:var(--aws)">3</span>S3 artifacts</b><small><code>releases/&lt;id&gt;.tgz</code><br><code>builds/&lt;id&gt;/web-dist.tgz</code></small></div>
+  <div class="box sec" id="r4" style="left:922px;top:440px;width:178px"><b><span class="n" style="background:var(--sec)">4</span>Install VM2</b><small>Fetch over SSM, verify sha256, uv venv, systemd units, secrets from Parameter Store. Restart, then <code>/healthz</code> + <code>:6653</code>.</small></div>
+  <div class="box net" id="r5" style="left:1116px;top:440px;width:178px"><b><span class="n">5</span>Install VM1</b><small>Same steps for <code>sentinel-lab</code>. Health check of the lab agent <code>:8700</code>.</small></div>
+  <div class="note-box" style="left:340px;top:612px;width:954px">
+    <b>Atomic and reversible:</b> each VM keeps <code>/opt/sdn-sentinel/releases/&lt;id&gt;</code>, and <code>current</code> is a symlink swapped in one step. The last 5 releases are kept.
+    Options: <code>ONLY=vm1|vm2</code>, <code>SKIP_WEB=1</code>. A VM2 release restarts the controller, API, collector and detector.
+  </div>
+
+  <div class="grp tint-sec" style="left:320px;top:740px;width:990px;height:100px"><span class="glabel">3 · VERIFY</span></div>
+  <div class="box sec" id="v1" style="left:340px;top:765px;width:300px"><b>161 automated tests</b><small>unit + integration, browser E2E on the public URL</small></div>
+  <div class="box sec" id="v2" style="left:665px;top:765px;width:300px"><b>Evidence → <code>reports/</code></b><small>campaign JSON, datasets, screenshots</small></div>
+  <div class="box sec" id="v3" style="left:990px;top:765px;width:300px"><b>15-scenario coverage</b><small>generated from evidence, shown on /architecture</small></div>
+
+  <div class="legend" data-legend="ctl=command from the workstation; mgmt=artifact transfer (S3 / SSM)" data-note="The web app is built on VM2, so a release does not depend on the workstation's toolchain"></div>
+</div>
+<script>
+render([
+  { f: 'lap', fs: 'r', t: 'tf', ts: 'l', k: 'ctl', y: 237 },
+  { f: 'tf', t: 'res', k: 'ctl', y: 237 },
+  { f: 'res', t: 'ci', k: 'ctl', y: 237 },
+  { f: 'lap', fs: 'r', t: 'r1', ts: 'l', k: 'ctl', y: 500 },
+  { f: 'r1', t: 'r2', k: 'ctl', y: 500 },
+  { f: 'r2', t: 'r3', k: 'mgmt', y: 500 },
+  { f: 'r3', t: 'r4', k: 'mgmt', y: 500 },
+  { f: 'r4', t: 'r5', k: 'ctl', y: 500 },
+  { f: 'lap', fs: 'r', t: 'v1', ts: 'l', k: 'ctl', y: 795 },
+  { f: 'v1', t: 'v2', k: 'ctl', y: 795 },
+  { f: 'v2', t: 'v3', k: 'ctl', y: 795 },
+]);
+</script>
+</body></html>

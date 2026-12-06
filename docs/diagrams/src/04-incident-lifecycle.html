@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Incident and action lifecycle</title>
+<link rel="stylesheet" href="_diagram.css"><script src="_diagram.js"></script>
+<style>
+  .st { text-align: center; padding: 10px 8px 11px; border-left-width: 1px; border-width: 2px; border-radius: 12px; }
+  .st b { font-family: "DejaVu Sans Mono", monospace; font-size: 12.3px; letter-spacing: -0.02em; }
+  .st small { font-size: 11.3px; margin-top: 4px; }
+  .st.col { border-color: #0891b2; } .st.hum { border-color: #7c3aed; } .st.ctl { border-color: #334155; }
+  .st.final { background: #f8fafc; border-style: double; border-width: 4px; }
+  .st.fail { border-color: #dc2626; } .st.ok b { color: #047857; }
+  .own { display: inline-flex; align-items: center; gap: 8px; margin-right: 26px; }
+  .own i { width: 16px; height: 16px; border-radius: 5px; border: 2.5px solid; display: inline-block; }
+</style></head>
+<body>
+<div id="d" class="diagram" style="width:1340px;height:800px">
+  <div class="hdr"><h1>Incident and action lifecycle</h1>
+    <p>One persistent action queue in SQLite. Each state has a single owner, and every transition is a compare-and-set, so a request is decided once, claimed once and applied once.</p></div>
+
+  <!-- upper row -->
+  <div class="box st col final" id="pexp" style="left:396px;top:150px;width:160px"><b>PENDING_EXPIRED</b><small>no decision within 300 s</small></div>
+  <div class="box st ctl final fail" id="failed" style="left:640px;top:150px;width:420px"><b>FAILED</b><small>FlowMod error, rule not seen on the switch, or removal not verified.</small></div>
+
+  <!-- main row -->
+  <div class="box st col" id="det" style="left:40px;top:330px;width:140px"><b>DETECTED</b><small>first alert ≥ medium</small></div>
+  <div class="box st col" id="tri" style="left:218px;top:330px;width:140px"><b>TRIAGED</b><small>response chosen from policy</small></div>
+  <div class="box st col" id="pend" style="left:396px;top:330px;width:160px"><b>PENDING_APPROVAL</b><small>scope checked against inventory and critical targets</small></div>
+  <div class="box st hum" id="appr" style="left:594px;top:330px;width:130px"><b>APPROVED</b><small>operator, duration ≤ 60 s</small></div>
+  <div class="box st ctl" id="apply" style="left:762px;top:330px;width:130px"><b>APPLYING</b><small>FlowMod sent</small></div>
+  <div class="box st ctl" id="ver" style="left:930px;top:330px;width:170px"><b>VERIFIED_ACTIVE</b><small>rule read back from the switch by cookie</small></div>
+  <div class="box st ctl final ok" id="exp" style="left:1140px;top:330px;width:160px"><b>EXPIRED</b><small>hard timeout, absence verified</small></div>
+
+  <!-- lower row -->
+  <div class="box st col final" id="alert" style="left:200px;top:520px;width:176px"><b>alert only</b><small>no blocking response for the class (e.g. PORT_SCAN): logged + shown</small></div>
+  <div class="box st hum final" id="rej" style="left:406px;top:520px;width:140px"><b>REJECTED</b><small>no FlowMod is ever sent</small></div>
+  <div class="box st hum" id="rbr" style="left:915px;top:520px;width:200px"><b>ROLLBACK_REQUESTED</b><small>operator removes early</small></div>
+  <div class="box st ctl final ok" id="rb" style="left:1140px;top:520px;width:160px"><b>ROLLED_BACK</b><small>FlowMod delete, absence verified</small></div>
+
+  <div class="note-box" style="left:40px;top:665px;width:1260px">
+    <b>Incident rules.</b> Alerts with the same class, source and target zone join one open incident. It escalates one severity level after 10 alerts or 2 targets.
+    The incident takes the state of its latest action and <b>closes after 120 s without new alerts</b>. After a 120 s cooldown, new alerts can re-propose
+    an action, except after a rejection. Recorded run: 62 incidents, 34 of them alert only. A03 went through approve → verified in 0.69 s → expired.
+  </div>
+
+  <div class="legend" style="gap:0">
+    <span class="own"><i style="border-color:#0891b2"></i>owned by the correlator (collector)</span>
+    <span class="own"><i style="border-color:#7c3aed"></i>owned by the operator (API, operators only)</span>
+    <span class="own"><i style="border-color:#334155"></i>owned by the controller worker</span>
+    <span class="own"><i style="border-color:#94a3b8;border-style:double;border-width:4px"></i>final</span>
+  </div>
+</div>
+<script>
+render([
+  { f: 'det', t: 'tri', k: 'data', y: 358 },
+  { f: 'tri', t: 'pend', k: 'data', y: 358 },
+  { f: 'pend', t: 'appr', k: 'auth', label: 'approve', lp: 0.5, y: 358 },
+  { f: 'appr', t: 'apply', k: 'ctl', y: 358 },
+  { f: 'apply', t: 'ver', k: 'ctl', y: 358 },
+  { f: 'ver', t: 'exp', k: 'ctl', y: 358 },
+  { f: 'tri', fs: 'b', t: 'alert', ts: 't', k: 'data', x: 288 },
+  { f: 'pend', fs: 't', t: 'pexp', ts: 'b', k: 'data', label: 'timeout', x: 476 },
+  { f: 'pend', fs: 'b', t: 'rej', ts: 't', k: 'auth', label: 'reject', x: 476 },
+  { f: 'appr', fs: 't', t: 'failed', ts: 'b', k: 'deny', x: 659 },
+  { f: 'apply', fs: 't', t: 'failed', ts: 'b', k: 'deny', x: 827 },
+  { f: 'ver', fs: 't', t: 'failed', ts: 'b', k: 'deny', x: 1000 },
+  { f: 'ver', fs: 'b', t: 'rbr', ts: 't', k: 'auth', label: 'roll back', x: 1000 },
+  { f: 'rbr', fs: 'r', t: 'rb', ts: 'l', k: 'ctl', y: 552 },
+  { f: 'rbr', fs: 't', fo: 0.88, t: 'exp', ts: 'b', to: 0.25, k: 'soft', straight: true, label: 'timeout first', lp: 0.55 },
+]);
+</script>
+</body></html>

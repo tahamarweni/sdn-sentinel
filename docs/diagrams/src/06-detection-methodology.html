@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Detection methodology and results</title>
+<link rel="stylesheet" href="_diagram.css"><script src="_diagram.js"></script>
+<style>
+  :root { --s-rf: #257de0; --s-th: #f47230; }
+  .tile { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .tile .k { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+  .tile .row { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; font-size: 13px; color: var(--ink2); }
+  .tile .row .v { font-size: 26px; font-weight: 750; color: var(--ink); min-width: 92px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+  .tile .row i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .tile .one { font-size: 26px; font-weight: 750; margin-top: 6px; } .tile .one small { font-size: 13px; color: var(--muted); font-weight: 500; }
+  .chart { position: absolute; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+  .chart h3 { margin: 0; font-size: 15px; } .chart p { margin: 3px 0 0; font-size: 12.3px; color: var(--muted); }
+  .chart .lg { display: flex; gap: 20px; font-size: 12.5px; color: var(--ink2); margin-top: 8px; }
+  .chart .lg span { display: inline-flex; align-items: center; gap: 7px; } .chart .lg i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+</style></head>
+<body>
+<div id="d" class="diagram" style="width:1340px;height:940px">
+  <div class="hdr"><h1>Detection: method and holdout results</h1>
+    <p>Two detectors on the same 5-second windows: explainable thresholds and a random forest. They were tuned on one campaign, then scored once on an unseen one.</p></div>
+
+  <div class="box net" id="gen" style="left:40px;top:135px;width:200px"><b>Seeded generator</b><small>Same seed = same plan. One attack per session, parameters sampled per session, quiet gaps around each.</small></div>
+  <div class="box ml" id="dev" style="left:280px;top:135px;width:210px"><b>Development campaign</b><small>seed 1 · <b style="display:inline;font-size:12px">73 sessions</b>, 875 windows · 11 sessions with s0 down</small></div>
+  <div class="box ml" id="fit" style="left:530px;top:135px;width:250px"><b>Tune and train</b><small>Thresholds chosen on development data only. Random forest (300 trees, 37 features). 5-fold CV <b style="display:inline;font-size:12px">grouped by session</b>: out-of-fold macro-F1 0.993.</small></div>
+  <div class="box" id="frz" style="left:820px;top:135px;width:200px"><b>Freeze</b><small>Model <code>rf-20261206T010159Z</code> + sha256. <code>detection.yaml</code> fixed.</small></div>
+  <div class="box resp" id="hol" style="left:1060px;top:135px;width:240px"><b>Holdout · scored once</b><small>seed 2 · 39 sessions, 473 windows · partly different intensities · <b style="display:inline;font-size:12px">16 sessions with s0 down</b></small></div>
+
+  <div class="chart" id="ch" style="left:40px;top:300px;width:770px;height:560px">
+    <h3>Per-class F1 on the holdout windows</h3>
+    <p>Window level; n = windows per class. The axis starts at 0.90 to separate the points (dot plot, not bars).</p>
+    <div class="lg"><span><i style="background:var(--s-rf)"></i>Random forest · macro-F1 0.989</span><span><i style="background:var(--s-th)"></i>Thresholds · macro-F1 0.978</span></div>
+    <svg id="plot" width="734" height="440" style="margin-top:8px"></svg>
+  </div>
+
+  <div class="tile" style="left:840px;top:300px;width:460px">
+    <div class="k">Attack sessions detected (holdout)</div>
+    <div class="row"><span class="v">24 / 24</span><i style="background:var(--s-rf)"></i>Random forest</div>
+    <div class="row"><span class="v">24 / 24</span><i style="background:var(--s-th)"></i>Thresholds</div>
+  </div>
+  <div class="tile" style="left:840px;top:445px;width:460px">
+    <div class="k">NORMAL sessions with a false alarm</div>
+    <div class="row"><span class="v">4 / 16</span><i style="background:var(--s-rf)"></i>Random forest · 2 N02 denied attempts, 2 N01 admin SSH</div>
+    <div class="row"><span class="v">0 / 16</span><i style="background:var(--s-th)"></i>Thresholds</div>
+  </div>
+  <div class="tile" style="left:840px;top:590px;width:220px">
+    <div class="k">Live vs offline decisions</div><div class="one">100 % <small>identical</small></div>
+  </div>
+  <div class="tile" style="left:1080px;top:590px;width:220px">
+    <div class="k">Model inference</div><div class="one">32 ms <small>per window (p50)</small></div>
+  </div>
+  <div class="note-box" style="left:840px;top:705px;width:460px">
+    <b>Why both?</b> The thresholds raised no false alarm on normal sessions, and every alert can be explained by one rule.
+    The model scores higher on port scans and lateral movement and catches slow scans sooner (median 4.9 s vs 17.4 s) but raised false alarms on 4 of 16 normal sessions. Both feed the correlator.
+    Data: <code>reports/phase5_evaluation_holdout.json</code>.
+  </div>
+
+  <div class="legend" data-legend="ml=method step" data-note="Ground truth comes from the generator. Windows of one session never appear in both training and test."></div>
+</div>
+<script>
+const F1 = {"threshold": {"NORMAL": 0.986, "PORT_SCAN": 0.925, "ICMP_FLOOD": 0.974, "SYN_ANOMALY": 1.0, "UDP_ANOMALY": 1.0, "LATERAL_MOVEMENT": 0.967, "BRUTE_FORCE": 0.971, "DISTRIBUTED_LOAD": 1.0},
+            "random_forest": {"NORMAL": 0.993, "PORT_SCAN": 0.973, "ICMP_FLOOD": 1.0, "SYN_ANOMALY": 1.0, "UDP_ANOMALY": 1.0, "LATERAL_MOVEMENT": 1.0, "BRUTE_FORCE": 0.947, "DISTRIBUTED_LOAD": 1.0}};
+const N = {NORMAL: 305, PORT_SCAN: 36, ICMP_FLOOD: 20, SYN_ANOMALY: 14, UDP_ANOMALY: 15, LATERAL_MOVEMENT: 31, BRUTE_FORCE: 18, DISTRIBUTED_LOAD: 34};
+(function plot() {
+  const svg = document.getElementById('plot'), W = 734, H = 440, L = 196, R = 110, T = 14, B = 34;
+  const x = v => L + (v - 0.90) / 0.10 * (W - L - R);
+  const classes = Object.keys(N), rowH = (H - T - B) / classes.length;
+  const S = (t, a, p = svg) => el(t, a, p);
+  for (let v = 0.90; v <= 1.0001; v += 0.02) {
+    S('line', { x1: x(v), x2: x(v), y1: T, y2: H - B, stroke: '#e2e8f0', 'stroke-width': 1 });
+    const t = S('text', { x: x(v), y: H - B + 20, 'text-anchor': 'middle', 'font-size': 12, fill: '#64748b' }); t.textContent = v.toFixed(2);
+  }
+  classes.forEach((c, i) => {
+    const cy = T + rowH * i + rowH / 2;
+    const lab = S('text', { x: L - 14, y: cy + 4, 'text-anchor': 'end', 'font-size': 12.5, fill: '#0f172a', 'font-weight': 600 }); lab.textContent = c;
+    const nn = S('text', { x: L - 14, y: cy + 19, 'text-anchor': 'end', 'font-size': 11, fill: '#64748b' }); nn.textContent = 'n = ' + N[c];
+    const a = F1.threshold[c], b = F1.random_forest[c];
+    S('line', { x1: x(Math.min(a, b)), x2: x(Math.max(a, b)), y1: cy, y2: cy, stroke: '#cbd5e1', 'stroke-width': 2 });
+    const same = Math.abs(a - b) < 1e-9;
+    [['threshold', a, '#f47230', same ? -6 : 0], ['random_forest', b, '#257de0', same ? 6 : 0]].forEach(([k, v, col, dy]) => {
+      S('circle', { cx: x(v), cy: cy + dy, r: 6.5, fill: col, stroke: '#fff', 'stroke-width': 2 });
+    });
+    const hi = Math.max(a, b), lo = Math.min(a, b);
+    const vt = S('text', { x: x(hi) + 14, y: cy + 4, 'font-size': 12, fill: '#334155', 'font-variant-numeric': 'tabular-nums' });
+    vt.textContent = same ? `${a.toFixed(3)} (both)` : '';
+    if (!same) {
+      const t1 = S('text', { x: x(hi) + 14, y: cy + 4, 'font-size': 12, fill: '#334155' });
+      t1.textContent = `${hi.toFixed(3)} ${hi === b ? 'RF' : 'thr.'}`;
+      const t2 = S('text', { x: x(lo) - 12, y: cy + 4, 'text-anchor': 'end', 'font-size': 12, fill: '#334155' });
+      t2.textContent = `${lo === a ? 'thr.' : 'RF'} ${lo.toFixed(3)}`;
+    }
+  });
+})();
+render([
+  { f: 'gen', t: 'dev', k: 'ml', y: 190 }, { f: 'dev', t: 'fit', k: 'ml', y: 190 }, { f: 'fit', t: 'frz', k: 'ml', y: 190 }, { f: 'frz', t: 'hol', k: 'ml', y: 190 },
+]);
+</script>
+</body></html>
