@@ -18,7 +18,7 @@ A segmented, self-healing **software-defined network** with an integrated **Secu
 | 4 | Telemetry and IDS: GRE mirrors of both cores, Suricata (ET Open + lab rules), normalized events in SQLite, sensor health | Done: 7/7 switches fresh; A01, A04 and A07 detected, attributed to `s0` and labelled with their test run; with `s0` down, the capture moves to `s6`; a detached sensor shows OFFLINE, then RECOVERED ([details](docs/telemetry_and_ids.md)) |
 | 5 | Behavioural detector (37 features, thresholds + random forest), labelled dataset campaigns, grouped CV, once-only holdout | Done: holdout scored once: macro-F1 0.978 (thresholds) / 0.989 (random forest), 24/24 attack sessions detected, 0 false-positive windows for the thresholds, live and offline decisions identical ([details](docs/detection_and_dataset.md)) |
 | 6 | Incident correlation, human approval, verified and auto-expiring OpenFlow mitigation | Done: A03 from real traffic: one incident, one request, approval → rule verified on the switch in 0.69 s, 100 % ICMP loss during the block, expiry with absence verified, full recovery; a rejected request never reaches a switch ([details](docs/incident_response.md)) |
-| 7 | Final report, 15-scenario coverage (generated from evidence, exportable), demo guide, architecture page | Done: [final report](docs/final_report.md), [demo guide](docs/demo_guide.md), `reports/scenario_coverage.md` |
+| 7 | Final report, 15-scenario coverage (generated from evidence, exportable), demo guide, architecture page, in-platform documentation | Done: [final report](docs/final_report.md), [demo guide](docs/demo_guide.md), `reports/scenario_coverage.md` |
 
 ## How it works
 
@@ -72,7 +72,8 @@ All screenshots come from the live platform. More are listed in the [final repor
 | ![Security events](reports/screenshots/07-security-events.png)<br>**Security events**: Suricata and detector alerts | ![Network telemetry](reports/screenshots/08-network-telemetry.png)<br>**OpenFlow and traffic**: flow tables and counters |
 | ![Detection lab](reports/screenshots/09-detection-lab.png)<br>**Detection lab**: campaigns, metrics, confusion matrices | ![Incident approval](reports/screenshots/10-incident-approval.png)<br>**Incident response**: operator approval dialog |
 | ![Rule verified](reports/screenshots/11-incident-rule-verified.png)<br>**Rule verified on the switch** (cookie, priority, drops) | ![Expired and recovered](reports/screenshots/12-incident-expired-recovered.png)<br>**Expired, then recovered**: 100 % loss during the block, 0 % after |
-| ![Architecture and coverage](reports/screenshots/13-architecture-coverage.png)<br>**Architecture**: 15-scenario coverage, exportable | ![Login](reports/screenshots/00-login.png)<br>**Login**: Cognito single sign-on |
+| ![Architecture and coverage](reports/screenshots/13-architecture-coverage.png)<br>**Architecture**: 15-scenario coverage, exportable | ![Documentation](reports/screenshots/14-documentation.png)<br>**Documentation**: searchable reports, figures and evidence |
+| ![Login](reports/screenshots/00-login.png)<br>**Login**: Cognito single sign-on | |
 
 ## Repository layout
 
@@ -98,7 +99,7 @@ SENTINEL_ENVIRONMENT=development SENTINEL_DEV_IDENTITY=dev:operators \
   .venv/bin/uvicorn sentinel.api.app:app --port 8502
 ```
 
-**Live platform:** https://sentinel.securinets-enit.club (login required; the demo viewer account is provided separately).
+**Live platform:** https://sentinel.securinets-enit.club (login required; the demo viewer account is provided separately). Its **Documentation** page serves these documents, the figures below and every evidence file, with full-text search.
 
 **For the reviewer:** start with the [final report](docs/final_report.md) and the [demo guide](docs/demo_guide.md). The 15-scenario coverage is generated from the evidence in `reports/` and can be exported from the **Architecture** page.
 

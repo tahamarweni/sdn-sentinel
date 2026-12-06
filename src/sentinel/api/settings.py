@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     web_dist: Path = Path(__file__).resolve().parents[3] / "web" / "dist"
     # Where the browser is sent to end the Cognito session (from SSM at deploy time).
     logout_url: str = "/oauth2/sign_out"
+    # Public source repository: the Documentation module links repository paths to it.
+    repo_url: str = "https://github.com/tahamarweni/sdn-sentinel"
+    repo_branch: str = "main"
     # LOCAL DEVELOPMENT ONLY: "username:group" bypasses the proxy identity.
     # Refused when environment == "production".
     dev_identity: str | None = None

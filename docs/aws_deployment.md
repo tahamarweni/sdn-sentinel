@@ -14,28 +14,7 @@ Decisions that change the original specification are recorded in [`docs/adr/`](a
 
 ## 1. Architecture
 
-```mermaid
-flowchart LR
-  User["Browser<br/>(operator / reviewer)"] -- "HTTPS 443" --> Edge
-  subgraph VPC["VPC 192.168.56.0/24 · eu-north-1"]
-    subgraph PUB["Public subnet 192.168.56.128/26"]
-      Edge["Edge (DMZ)<br/>Caddy · Let's Encrypt TLS<br/>no application secrets"]
-      NAT["NAT gateway"]
-    end
-    subgraph PRIV["Private subnet 192.168.56.0/25 · no public IPs"]
-      VM2["VM2 sdn-security .20<br/>oauth2-proxy :8080 → SOC API + web :8502 (loopback)<br/>OS-Ken :6653 · Suricata · detectors · SQLite"]
-      VM1["VM1 sdn-network .10<br/>Mininet · 7 OVS · r1 · 12 hosts"]
-    end
-    Edge -- "8080 only" --> VM2
-    VM1 -- "OpenFlow 6653" --> VM2
-    VM1 -- "VXLAN mirror 4789" --> VM2
-    VM2 -. "labctl 8700 (gated)" .-> VM1
-    VM1 & VM2 -- "egress (apt, pip, SSM)" --> NAT
-  end
-  VM2 <-- "OIDC" --> Cognito["Amazon Cognito<br/>user pool · groups"]
-  VM2 --> S3[("S3 · releases, reports, backups<br/>private · encrypted · versioned")]
-  VM2 --> SSMP[("SSM Parameter Store<br/>runtime secrets")]
-```
+![Cloud infrastructure](diagrams/01-cloud-infrastructure.png)
 
 ### 1.1. Mapping from the original VirtualBox design
 

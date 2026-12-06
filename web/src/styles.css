@@ -87,3 +87,96 @@
   0% { transform: scale(0.8); opacity: 0.7; }
   100% { transform: scale(2.2); opacity: 0; }
 }
+
+/* ------------------------------------------------------------------ Documentation reader */
+@layer components {
+  .doc-prose {
+    @apply text-[15px] leading-[1.75] text-ink-2;
+    max-width: 78ch;
+  }
+  .doc-prose > :first-child { margin-top: 0; }
+  .doc-prose h2,
+  .doc-prose h3,
+  .doc-prose h4 {
+    @apply relative font-semibold tracking-tight text-ink;
+    scroll-margin-top: 1.5rem;
+  }
+  .doc-prose h2 { @apply mt-12 mb-4 border-b border-line pb-2 text-xl; }
+  .doc-prose h3 { @apply mt-8 mb-3 text-[17px]; }
+  .doc-prose h4 { @apply mt-6 mb-2 text-[15px]; }
+  .doc-prose p { @apply my-4; }
+  .doc-prose strong { @apply font-semibold text-ink; }
+  .doc-prose a { @apply font-medium text-ok underline decoration-ok/30 underline-offset-2 transition-colors; }
+  .doc-prose a:hover { @apply decoration-ok; }
+  .doc-prose ul,
+  .doc-prose ol { @apply my-4 pl-6; }
+  .doc-prose ul { list-style: disc; }
+  .doc-prose ol { list-style: decimal; }
+  .doc-prose li { @apply my-1.5 pl-1; }
+  .doc-prose li::marker { color: var(--color-ink-3); }
+  .doc-prose li > ul,
+  .doc-prose li > ol { @apply my-1.5; }
+  .doc-prose blockquote {
+    @apply my-5 rounded-r-lg border-l-[3px] border-brand bg-ok-dim/35 px-5 py-1 text-ink-2;
+  }
+  .doc-prose hr { @apply my-10 border-line; }
+  .doc-prose img {
+    @apply my-6 w-full cursor-zoom-in rounded-xl border border-line bg-white;
+    box-shadow: var(--shadow-card);
+  }
+  .doc-prose :not(pre) > code {
+    @apply rounded-md border border-line bg-surface-2 px-1.5 py-0.5 font-mono text-[0.84em] text-ink;
+    overflow-wrap: anywhere;
+  }
+  .doc-prose a.doc-ref { @apply no-underline; }
+  .doc-prose a.doc-ref code { @apply border-ok/30 bg-ok-dim/50 text-ok; }
+  .doc-prose a.doc-ref:hover code { @apply border-ok/60; }
+  .doc-table {
+    @apply my-6 overflow-x-auto rounded-xl border border-line;
+    max-width: calc(100vw - 4rem);
+  }
+  .doc-prose .doc-table { width: max-content; min-width: 100%; max-width: 100%; }
+  .doc-prose table { @apply w-full border-collapse text-[13.5px] leading-snug; }
+  .doc-prose thead { @apply bg-surface-2; }
+  .doc-prose th { @apply border-b border-line px-3.5 py-2.5 text-left font-semibold whitespace-nowrap text-ink; }
+  .doc-prose td { @apply border-b border-line/70 px-3.5 py-2 align-top; }
+  .doc-prose tbody tr:last-child td { @apply border-b-0; }
+  .doc-prose tbody tr:hover { @apply bg-surface-2/70; }
+  .doc-code {
+    @apply my-6 overflow-hidden rounded-xl border border-line bg-surface-2;
+  }
+  .doc-codebar {
+    @apply flex items-center justify-between border-b border-line bg-surface-3/60 px-4 py-1.5 font-mono text-[11px] uppercase tracking-wider text-ink-3;
+  }
+  .doc-copy {
+    @apply rounded-md px-2 py-0.5 font-sans text-[11px] font-semibold normal-case tracking-normal text-ink-2 transition-colors hover:bg-surface hover:text-ok;
+  }
+  .doc-code pre { @apply overflow-x-auto px-4 py-3.5 font-mono text-[12.5px] leading-relaxed text-ink; }
+  .doc-anchor {
+    @apply ml-2 font-normal text-ink-3 no-underline opacity-0 transition-opacity;
+  }
+  .doc-prose h2:hover .doc-anchor,
+  .doc-prose h3:hover .doc-anchor,
+  .doc-prose h4:hover .doc-anchor,
+  .doc-anchor:focus-visible { @apply opacity-100; }
+  .doc-mark { @apply rounded bg-pending-dim px-0.5 text-ink; }
+  .doc-action {
+    @apply inline-flex items-center gap-1.5 rounded-md px-2 py-1 font-medium text-ink-2 transition-colors hover:bg-surface-3 hover:text-ok;
+  }
+  .doc-progress {
+    @apply pointer-events-none fixed inset-x-0 top-0 z-40 h-0.5 origin-left bg-brand;
+    transition: transform 80ms linear;
+  }
+}
+
+@media print {
+  aside, header.h-16, .no-print { display: none !important; }
+  html, body, #root, main { height: auto !important; overflow: visible !important; background: #fff !important; }
+  .grid-bg { background: none !important; }
+  .doc-reader article { border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+  .doc-reader .grid { display: block !important; }
+  .doc-prose { max-width: none; font-size: 11pt; }
+  .doc-prose h2 { break-after: avoid; }
+  .doc-prose img, .doc-code, .doc-table { break-inside: avoid; }
+  .doc-prose a { color: inherit; text-decoration: none; }
+}

@@ -157,7 +157,8 @@ def _measures(
                 "loss": round(1 - rep / sent, 4) if sent else None,
             }
 
-        out["icmp_before_block"] = ratio([t for t in timeline if t[0] + 1 <= (act["decided_at"] or 0)])
+        decided = act["decided_at"] or 0
+        out["icmp_before_block"] = ratio([t for t in timeline if t[0] + 1 <= decided])
         out["icmp_during_block"] = ratio([t for t in timeline if start <= t[0] and t[0] + 1 <= end])
         if act["ended_at"]:
             out["icmp_after_removal"] = ratio([t for t in timeline if t[0] >= act["ended_at"] + 1])

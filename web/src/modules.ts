@@ -1,6 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   Activity,
+  BookOpen,
   FlaskConical,
   LayoutDashboard,
   Network,
@@ -34,4 +35,5 @@ export const MODULES: ModuleDef[] = [
   { id: "resilience", path: "/resilience", title: "Resilience Lab", summary: "Measured F01–F03 failure campaigns: detection, failover, loops and recovery timelines.", icon: Zap, phase: 3, live: true },
   { id: "experiments", path: "/experiments", title: "Detection Lab", summary: "Behavioural detectors, labelled dataset campaigns, grouped CV and a once-only holdout evaluation.", icon: FlaskConical, phase: 5, live: true },
   { id: "architecture", path: "/architecture", title: "Architecture", summary: "How the platform is built: cloud, network, security and data flows.", icon: Waypoints, phase: 7, live: true },
+  { id: "docs", path: "/docs", title: "Documentation", summary: "Reports, design documents, diagrams, screenshots and evidence from the running release, searchable.", icon: BookOpen, phase: 7, live: true },
 ];

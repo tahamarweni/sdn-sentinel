@@ -48,8 +48,8 @@ fi
 echo "==> packaging $release"
 tar -czf "$work/release.tgz" -C "$ROOT" \
   --exclude='__pycache__' --exclude='*.pyc' \
-  --exclude='reports/screenshots' --exclude='*.csv.gz' \
-  pyproject.toml README.md src config deploy reports
+  --exclude='docs/diagrams/src' \
+  pyproject.toml README.md src config deploy reports docs
 sha=$(sha256sum "$work/release.tgz" | awk '{print $1}')
 aws s3 cp --only-show-errors "$work/release.tgz" "s3://$BUCKET/releases/$release.tgz" \
   --metadata sha256="$sha"

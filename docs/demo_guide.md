@@ -35,6 +35,7 @@ This guide follows the order recommended in spec 18.2. Every step uses the web a
 | 8 | 12:00 | **Resilience Lab** / **Topology** | Run **F02** (core `s0` down). | The topology switches to `s6`, `SWITCH_DOWN` is shown on Security Events, failover in about 40 ms, the timeline. Then `s0` is restored: one path change back after the 3 s hold-down. Export the run (JSON/CSV). |
 | 9 | 14:00 | **Detection Lab** | Read only. | The holdout evaluation, scored once: confusion matrix, per-class precision and recall with confidence intervals, detection per session and latency, results per condition (`s0` down), both campaigns with their PCAPs. |
 | 10 | 15:30 | **Architecture** → *Scenario coverage* | **Export Markdown**. | The 15 scenarios, each with its status and its evidence files. Then conclude with the limits (see [`final_report.md`](final_report.md) §9). |
+| 11 | 16:30 | **Documentation** | Search `hard timeout`, open a diagram, open an evidence file. | Every report, design document, figure and evidence file is served from the running release, so the documents always match the code. A search result opens the exact section, and links in the documents open the evidence behind each number. |
 
 ## If something goes wrong (recovery)
 

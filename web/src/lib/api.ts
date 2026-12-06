@@ -823,6 +823,67 @@ const post = <T,>(path: string, body: unknown) =>
     headers: { "Content-Type": "application/json" },
   });
 
+// ------------------------------------------------------------------ documentation
+export interface DocMeta {
+  id: string;
+  title: string;
+  summary: string;
+  category: string;
+  category_title: string;
+  path: string;
+  source_url: string | null;
+  words: number;
+  reading_min: number;
+  updated_at: string;
+  sections: number;
+}
+
+export interface DocHeading {
+  level: number;
+  text: string;
+  anchor: string;
+}
+
+export interface DocPage extends Omit<DocMeta, "sections"> {
+  headings: DocHeading[];
+  html: string;
+  previous: DocMeta | null;
+  next: DocMeta | null;
+}
+
+export interface DocAsset {
+  name: string;
+  title: string;
+  caption: string;
+  url: string;
+  bytes: number;
+}
+
+export interface EvidenceFile {
+  name: string;
+  description: string;
+  bytes: number;
+  updated_at: string;
+  url: string;
+}
+
+export interface DocsIndex {
+  repo_url: string | null;
+  categories: { id: string; title: string; documents: DocMeta[] }[];
+  diagrams: DocAsset[];
+  screenshots: DocAsset[];
+  evidence: EvidenceFile[];
+  totals: { documents: number; words: number; reading_min: number };
+}
+
+export interface DocSearchResult {
+  doc_id: string;
+  doc_title: string;
+  section: string;
+  anchor: string;
+  snippet: string;
+}
+
 export const api = {
   me: () => request<Principal>("/api/v1/me"),
   platform: () => request<PlatformInfo>("/api/v1/platform"),
@@ -878,4 +939,10 @@ export const api = {
       body,
     ),
   detEvaluation: (id: string) => request<EvaluationReport>(`/api/v1/detection/evaluations/${encodeURIComponent(id)}`),
+  docs: () => request<DocsIndex>("/api/v1/docs"),
+  doc: (id: string) => request<DocPage>(`/api/v1/docs/${encodeURIComponent(id)}`),
+  docSearch: (q: string) =>
+    request<{ query: string; results: DocSearchResult[]; total: number }>(
+      `/api/v1/docs/search?q=${encodeURIComponent(q)}`,
+    ),
 };

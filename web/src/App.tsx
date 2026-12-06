@@ -28,6 +28,10 @@ const IncidentResponse = lazy(() =>
 const Architecture = lazy(() =>
   import("./pages/Architecture").then((m) => ({ default: m.Architecture })),
 );
+const Documentation = lazy(() =>
+  import("./pages/Documentation").then((m) => ({ default: m.Documentation })),
+);
+const DocReader = lazy(() => import("./pages/Documentation").then((m) => ({ default: m.DocReader })));
 const Topology = lazy(() => import("./pages/Topology").then((m) => ({ default: m.Topology })));
 
 export function App() {
@@ -96,6 +100,22 @@ export function App() {
           element={
             <Suspense fallback={<p className="text-sm text-ink-3">Loading telemetry…</p>}>
               <NetworkTraffic />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/docs"
+          element={
+            <Suspense fallback={<p className="text-sm text-ink-3">Loading documentation…</p>}>
+              <Documentation />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/docs/:id"
+          element={
+            <Suspense fallback={<p className="text-sm text-ink-3">Loading document…</p>}>
+              <DocReader />
             </Suspense>
           }
         />

@@ -14,6 +14,7 @@ from fastapi.staticfiles import StaticFiles
 from sentinel import __version__
 from sentinel.api.auth import CurrentPrincipal, Principal
 from sentinel.api.detection import router as detection_router
+from sentinel.api.documentation import router as documentation_router
 from sentinel.api.incidents import router as incidents_router
 from sentinel.api.network import router as network_router
 from sentinel.api.report import router as report_router
@@ -79,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(detection_router)
     app.include_router(incidents_router)
     app.include_router(report_router)
+    app.include_router(documentation_router)
 
     dist = settings.web_dist
     if (dist / "index.html").is_file():
