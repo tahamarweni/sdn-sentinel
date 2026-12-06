@@ -1,0 +1,33 @@
+[Unit]
+Description=SDN Sentinel OpenFlow controller (OS-Ken)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sentinel
+Group=sentinel
+WorkingDirectory=/opt/sdn-sentinel/current
+Environment=SENTINEL_CONFIG_DIR=/opt/sdn-sentinel/current/config
+Environment=SENTINEL_STATE_DIR=/var/lib/sentinel/state
+Environment=SENTINEL_EVENTS_DIR=/var/lib/sentinel/events
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/sdn-sentinel/current/.venv/bin/python -m sentinel.controller.run
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/sentinel
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

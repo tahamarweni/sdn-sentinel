@@ -1,0 +1,35 @@
+[Unit]
+Description=SDN Sentinel SOC API and web application
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=sentinel
+Group=sentinel
+WorkingDirectory=/opt/sdn-sentinel/current
+EnvironmentFile=/etc/sdn-sentinel/api.env
+Environment=SENTINEL_CONFIG_DIR=/opt/sdn-sentinel/current/config
+Environment=SENTINEL_STATE_DIR=/var/lib/sentinel/state
+ExecStart=/opt/sdn-sentinel/current/.venv/bin/uvicorn sentinel.api.app:app \
+  --host 127.0.0.1 --port 8502 \
+  --proxy-headers --forwarded-allow-ips 127.0.0.1 \
+  --no-server-header
+Restart=always
+RestartSec=2
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/sentinel
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target

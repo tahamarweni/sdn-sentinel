@@ -1,0 +1,2008 @@
+{
+  "evaluation_id": "holdout-20261206T013613Z",
+  "kind": "holdout",
+  "created_at": 1796520973.9677367,
+  "created_by": "operator",
+  "repeated": false,
+  "campaigns": {
+    "development": [
+      "dev-1-20261206T001040Z"
+    ],
+    "holdout": [
+      "hol-2-20261206T010217Z"
+    ]
+  },
+  "model": {
+    "model_id": "rf-20261206T010159Z",
+    "algorithm": "RandomForestClassifier",
+    "params": {
+      "max_depth": null,
+      "min_samples_leaf": 1,
+      "n_estimators": 300,
+      "class_weight": "balanced_subsample"
+    },
+    "features": [
+      "pps_5",
+      "bps_5",
+      "mean_size_5",
+      "pps_std_5",
+      "tcp_share_5",
+      "udp_share_5",
+      "icmp_share_5",
+      "syn_rate_5",
+      "syn_ports_5",
+      "synack_ratio_5",
+      "rst_in_ratio_5",
+      "rst_out_ratio_5",
+      "payload_ratio_5",
+      "icmp_req_rate_5",
+      "icmp_reply_ratio_5",
+      "udp_pps_5",
+      "udp_bps_5",
+      "n_dsts_5",
+      "denied_5",
+      "denied_dsts_5",
+      "ssh_syn_5",
+      "dst_syn_rate_5",
+      "dst_syn_sources_5",
+      "pps_30",
+      "syn_rate_30",
+      "syn_ports_30",
+      "synack_ratio_30",
+      "n_dsts_30",
+      "denied_30",
+      "denied_dsts_30",
+      "ssh_syn_30",
+      "icmp_req_rate_30",
+      "udp_pps_30",
+      "syn_120",
+      "syn_ports_120",
+      "n_dsts_120",
+      "denied_dsts_120"
+    ],
+    "classes": [
+      "BRUTE_FORCE",
+      "DISTRIBUTED_LOAD",
+      "ICMP_FLOOD",
+      "LATERAL_MOVEMENT",
+      "NORMAL",
+      "PORT_SCAN",
+      "SYN_ANOMALY",
+      "UDP_ANOMALY"
+    ],
+    "trained_on": [
+      "dev-1-20261206T001040Z"
+    ],
+    "trained_windows": 875,
+    "created_at": 1796518919.096422,
+    "created_by": "operator",
+    "sklearn": "1.9.1",
+    "sha256": "ae4ee2042736219080a7215def7255afdda936730ca4ef8c7e8067ce0b03f009",
+    "cv_macro_f1": 0.9927
+  },
+  "model_id": "rf-20261206T010159Z",
+  "protocol": [
+    "Sessions are independent generator runs with their own random parameters; windows are grouped by session for every split (no session contributes to both training and testing).",
+    "Thresholds (config/detection.yaml) and the model's hyper-parameters were chosen on the development campaign only; the holdout campaign (different seed, partly different intensities, 40 % of sessions with core s0 down) is scored once with both frozen.",
+    "Ground truth comes from the generator (ground_truth_source=generator): the session's sources carry its class, the hosts that answer are NORMAL.",
+    "Confidence intervals are Wilson 95 % intervals on window counts; windows of one session are correlated, so they are optimistic. Session-level results are reported as well."
+  ],
+  "dataset": {
+    "sessions": 39,
+    "sessions_by_class": {
+      "BRUTE_FORCE": 3,
+      "PORT_SCAN": 5,
+      "ICMP_FLOOD": 3,
+      "LATERAL_MOVEMENT": 3,
+      "SYN_ANOMALY": 3,
+      "DISTRIBUTED_LOAD": 3,
+      "NORMAL": 16,
+      "UDP_ANOMALY": 3
+    },
+    "sessions_by_scenario": {
+      "A07": 3,
+      "A01": 3,
+      "A03": 3,
+      "A06": 3,
+      "A04": 3,
+      "A08": 3,
+      "N03": 2,
+      "N01": 12,
+      "A02": 2,
+      "N02": 2,
+      "A05": 3
+    },
+    "sessions_by_condition": {
+      "nominal": 23,
+      "s0_down": 16
+    },
+    "windows": 473,
+    "windows_by_class": {
+      "NORMAL": 305,
+      "BRUTE_FORCE": 18,
+      "PORT_SCAN": 36,
+      "ICMP_FLOOD": 20,
+      "LATERAL_MOVEMENT": 31,
+      "SYN_ANOMALY": 14,
+      "DISTRIBUTED_LOAD": 34,
+      "UDP_ANOMALY": 15
+    },
+    "windows_by_role": {
+      "responder": 180,
+      "source": 293
+    },
+    "windows_by_sensor": {
+      "mir-s0": 268,
+      "mir-s6": 205
+    },
+    "excluded_windows": {
+      "edge": 19,
+      "tail": 3
+    }
+  },
+  "detectors": {
+    "threshold": {
+      "windows": {
+        "windows": 473,
+        "accuracy": 0.981,
+        "macro_f1": 0.9779,
+        "per_class": {
+          "NORMAL": {
+            "support": 305,
+            "precision": 0.9713,
+            "precision_ci95": [
+              0.9464,
+              0.9848
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.9876,
+              1.0
+            ],
+            "f1": 0.9855,
+            "false_positive_rate": 0.0536,
+            "tp": 305,
+            "fp": 9,
+            "fn": 0
+          },
+          "PORT_SCAN": {
+            "support": 36,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8897,
+              1.0
+            ],
+            "recall": 0.8611,
+            "recall_ci95": [
+              0.7134,
+              0.9392
+            ],
+            "f1": 0.9254,
+            "false_positive_rate": 0.0,
+            "tp": 31,
+            "fp": 0,
+            "fn": 5
+          },
+          "ICMP_FLOOD": {
+            "support": 20,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8318,
+              1.0
+            ],
+            "recall": 0.95,
+            "recall_ci95": [
+              0.7639,
+              0.9911
+            ],
+            "f1": 0.9744,
+            "false_positive_rate": 0.0,
+            "tp": 19,
+            "fp": 0,
+            "fn": 1
+          },
+          "SYN_ANOMALY": {
+            "support": 14,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7847,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0
+          },
+          "UDP_ANOMALY": {
+            "support": 15,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7961,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7961,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0
+          },
+          "LATERAL_MOVEMENT": {
+            "support": 31,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.883,
+              1.0
+            ],
+            "recall": 0.9355,
+            "recall_ci95": [
+              0.7928,
+              0.9821
+            ],
+            "f1": 0.9667,
+            "false_positive_rate": 0.0,
+            "tp": 29,
+            "fp": 0,
+            "fn": 2
+          },
+          "BRUTE_FORCE": {
+            "support": 18,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8157,
+              1.0
+            ],
+            "recall": 0.9444,
+            "recall_ci95": [
+              0.7424,
+              0.9901
+            ],
+            "f1": 0.9714,
+            "false_positive_rate": 0.0,
+            "tp": 17,
+            "fp": 0,
+            "fn": 1
+          },
+          "DISTRIBUTED_LOAD": {
+            "support": 34,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8985,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8985,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 34,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "NORMAL",
+            "PORT_SCAN",
+            "ICMP_FLOOD",
+            "SYN_ANOMALY",
+            "UDP_ANOMALY",
+            "LATERAL_MOVEMENT",
+            "BRUTE_FORCE",
+            "DISTRIBUTED_LOAD"
+          ],
+          "matrix": [
+            [
+              305,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              5,
+              31,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              19,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0,
+              0,
+              29,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              17,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              34
+            ]
+          ]
+        },
+        "binary": {
+          "false_positive_rate": 0.0,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0124
+          ],
+          "detection_rate": 0.9464,
+          "detection_rate_ci95": [
+            0.9013,
+            0.9716
+          ]
+        }
+      },
+      "sessions": {
+        "A01 PORT_SCAN": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.9,
+          "latency_s_max": 6.32
+        },
+        "A02 PORT_SCAN": {
+          "sessions": 2,
+          "detected": 2,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 17.36,
+          "latency_s_max": 20.74
+        },
+        "A03 ICMP_FLOOD": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 5.59,
+          "latency_s_max": 7.51
+        },
+        "A04 SYN_ANOMALY": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.11,
+          "latency_s_max": 4.53
+        },
+        "A05 UDP_ANOMALY": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.51,
+          "latency_s_max": 6.85
+        },
+        "A06 LATERAL_MOVEMENT": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 8.51,
+          "latency_s_max": 8.72
+        },
+        "A07 BRUTE_FORCE": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 6.56,
+          "latency_s_max": 8.12
+        },
+        "A08 DISTRIBUTED_LOAD": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.85,
+          "latency_s_max": 6.48
+        },
+        "N01 NORMAL": {
+          "sessions": 12,
+          "detected": 0,
+          "false_alarm_sessions": 0,
+          "latency_s_median": null,
+          "latency_s_max": null
+        },
+        "N02 NORMAL": {
+          "sessions": 2,
+          "detected": 0,
+          "false_alarm_sessions": 0,
+          "latency_s_median": null,
+          "latency_s_max": null
+        },
+        "N03 NORMAL": {
+          "sessions": 2,
+          "detected": 0,
+          "false_alarm_sessions": 0,
+          "latency_s_median": null,
+          "latency_s_max": null
+        }
+      }
+    },
+    "random_forest": {
+      "windows": {
+        "windows": 473,
+        "accuracy": 0.9915,
+        "macro_f1": 0.9892,
+        "per_class": {
+          "NORMAL": {
+            "support": 305,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.9874,
+              1.0
+            ],
+            "recall": 0.9869,
+            "recall_ci95": [
+              0.9668,
+              0.9949
+            ],
+            "f1": 0.9934,
+            "false_positive_rate": 0.0,
+            "tp": 301,
+            "fp": 0,
+            "fn": 4
+          },
+          "PORT_SCAN": {
+            "support": 36,
+            "precision": 0.9474,
+            "precision_ci95": [
+              0.8271,
+              0.9854
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.9036,
+              1.0
+            ],
+            "f1": 0.973,
+            "false_positive_rate": 0.0046,
+            "tp": 36,
+            "fp": 2,
+            "fn": 0
+          },
+          "ICMP_FLOOD": {
+            "support": 20,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8389,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 20,
+            "fp": 0,
+            "fn": 0
+          },
+          "SYN_ANOMALY": {
+            "support": 14,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7847,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0
+          },
+          "UDP_ANOMALY": {
+            "support": 15,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7961,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7961,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0
+          },
+          "LATERAL_MOVEMENT": {
+            "support": 31,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8897,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8897,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 31,
+            "fp": 0,
+            "fn": 0
+          },
+          "BRUTE_FORCE": {
+            "support": 18,
+            "precision": 0.9,
+            "precision_ci95": [
+              0.699,
+              0.9721
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8241,
+              1.0
+            ],
+            "f1": 0.9474,
+            "false_positive_rate": 0.0044,
+            "tp": 18,
+            "fp": 2,
+            "fn": 0
+          },
+          "DISTRIBUTED_LOAD": {
+            "support": 34,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8985,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8985,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 34,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "NORMAL",
+            "PORT_SCAN",
+            "ICMP_FLOOD",
+            "SYN_ANOMALY",
+            "UDP_ANOMALY",
+            "LATERAL_MOVEMENT",
+            "BRUTE_FORCE",
+            "DISTRIBUTED_LOAD"
+          ],
+          "matrix": [
+            [
+              301,
+              2,
+              0,
+              0,
+              0,
+              0,
+              2,
+              0
+            ],
+            [
+              0,
+              36,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              20,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              31,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              34
+            ]
+          ]
+        },
+        "binary": {
+          "false_positive_rate": 0.0131,
+          "false_positive_rate_ci95": [
+            0.0051,
+            0.0332
+          ],
+          "detection_rate": 1.0,
+          "detection_rate_ci95": [
+            0.9776,
+            1.0
+          ]
+        }
+      },
+      "sessions": {
+        "A01 PORT_SCAN": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.9,
+          "latency_s_max": 6.32
+        },
+        "A02 PORT_SCAN": {
+          "sessions": 2,
+          "detected": 2,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 4.86,
+          "latency_s_max": 5.74
+        },
+        "A03 ICMP_FLOOD": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.19,
+          "latency_s_max": 5.59
+        },
+        "A04 SYN_ANOMALY": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.11,
+          "latency_s_max": 4.53
+        },
+        "A05 UDP_ANOMALY": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.51,
+          "latency_s_max": 6.85
+        },
+        "A06 LATERAL_MOVEMENT": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.72,
+          "latency_s_max": 4.74
+        },
+        "A07 BRUTE_FORCE": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 5.2,
+          "latency_s_max": 6.56
+        },
+        "A08 DISTRIBUTED_LOAD": {
+          "sessions": 3,
+          "detected": 3,
+          "false_alarm_sessions": 0,
+          "latency_s_median": 3.85,
+          "latency_s_max": 6.48
+        },
+        "N01 NORMAL": {
+          "sessions": 12,
+          "detected": 0,
+          "false_alarm_sessions": 2,
+          "latency_s_median": null,
+          "latency_s_max": null
+        },
+        "N02 NORMAL": {
+          "sessions": 2,
+          "detected": 0,
+          "false_alarm_sessions": 2,
+          "latency_s_median": null,
+          "latency_s_max": null
+        },
+        "N03 NORMAL": {
+          "sessions": 2,
+          "detected": 0,
+          "false_alarm_sessions": 0,
+          "latency_s_median": null,
+          "latency_s_max": null
+        }
+      }
+    }
+  },
+  "by_condition": {
+    "nominal": {
+      "threshold": {
+        "windows": 268,
+        "accuracy": 0.9776,
+        "macro_f1": 0.9695,
+        "per_class": {
+          "NORMAL": {
+            "support": 161,
+            "precision": 0.9641,
+            "precision_ci95": [
+              0.9238,
+              0.9834
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.9767,
+              1.0
+            ],
+            "f1": 0.9817,
+            "false_positive_rate": 0.0561,
+            "tp": 161,
+            "fp": 6,
+            "fn": 0
+          },
+          "PORT_SCAN": {
+            "support": 16,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall": 0.875,
+            "recall_ci95": [
+              0.6398,
+              0.965
+            ],
+            "f1": 0.9333,
+            "false_positive_rate": 0.0,
+            "tp": 14,
+            "fp": 0,
+            "fn": 2
+          },
+          "ICMP_FLOOD": {
+            "support": 8,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.6457,
+              1.0
+            ],
+            "recall": 0.875,
+            "recall_ci95": [
+              0.5291,
+              0.9776
+            ],
+            "f1": 0.9333,
+            "false_positive_rate": 0.0,
+            "tp": 7,
+            "fp": 0,
+            "fn": 1
+          },
+          "SYN_ANOMALY": {
+            "support": 14,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7847,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0
+          },
+          "UDP_ANOMALY": {
+            "support": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "false_positive_rate": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "LATERAL_MOVEMENT": {
+            "support": 31,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.883,
+              1.0
+            ],
+            "recall": 0.9355,
+            "recall_ci95": [
+              0.7928,
+              0.9821
+            ],
+            "f1": 0.9667,
+            "false_positive_rate": 0.0,
+            "tp": 29,
+            "fp": 0,
+            "fn": 2
+          },
+          "BRUTE_FORCE": {
+            "support": 18,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8157,
+              1.0
+            ],
+            "recall": 0.9444,
+            "recall_ci95": [
+              0.7424,
+              0.9901
+            ],
+            "f1": 0.9714,
+            "false_positive_rate": 0.0,
+            "tp": 17,
+            "fp": 0,
+            "fn": 1
+          },
+          "DISTRIBUTED_LOAD": {
+            "support": 20,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8389,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 20,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "NORMAL",
+            "PORT_SCAN",
+            "ICMP_FLOOD",
+            "SYN_ANOMALY",
+            "UDP_ANOMALY",
+            "LATERAL_MOVEMENT",
+            "BRUTE_FORCE",
+            "DISTRIBUTED_LOAD"
+          ],
+          "matrix": [
+            [
+              161,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              14,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              7,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              2,
+              0,
+              0,
+              0,
+              0,
+              29,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              0,
+              0,
+              0,
+              17,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              20
+            ]
+          ]
+        },
+        "binary": {
+          "false_positive_rate": 0.0,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.0233
+          ],
+          "detection_rate": 0.9439,
+          "detection_rate_ci95": [
+            0.883,
+            0.974
+          ]
+        }
+      },
+      "random_forest": {
+        "windows": 268,
+        "accuracy": 0.9925,
+        "macro_f1": 0.9909,
+        "per_class": {
+          "NORMAL": {
+            "support": 161,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.9764,
+              1.0
+            ],
+            "recall": 0.9876,
+            "recall_ci95": [
+              0.9558,
+              0.9966
+            ],
+            "f1": 0.9938,
+            "false_positive_rate": 0.0,
+            "tp": 159,
+            "fp": 0,
+            "fn": 2
+          },
+          "PORT_SCAN": {
+            "support": 16,
+            "precision": 0.9412,
+            "precision_ci95": [
+              0.7302,
+              0.9895
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8064,
+              1.0
+            ],
+            "f1": 0.9697,
+            "false_positive_rate": 0.004,
+            "tp": 16,
+            "fp": 1,
+            "fn": 0
+          },
+          "ICMP_FLOOD": {
+            "support": 8,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.6756,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.6756,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 8,
+            "fp": 0,
+            "fn": 0
+          },
+          "SYN_ANOMALY": {
+            "support": 14,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7847,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0
+          },
+          "UDP_ANOMALY": {
+            "support": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "false_positive_rate": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "LATERAL_MOVEMENT": {
+            "support": 31,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8897,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8897,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 31,
+            "fp": 0,
+            "fn": 0
+          },
+          "BRUTE_FORCE": {
+            "support": 18,
+            "precision": 0.9474,
+            "precision_ci95": [
+              0.7536,
+              0.9906
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8241,
+              1.0
+            ],
+            "f1": 0.973,
+            "false_positive_rate": 0.004,
+            "tp": 18,
+            "fp": 1,
+            "fn": 0
+          },
+          "DISTRIBUTED_LOAD": {
+            "support": 20,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8389,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 20,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "NORMAL",
+            "PORT_SCAN",
+            "ICMP_FLOOD",
+            "SYN_ANOMALY",
+            "UDP_ANOMALY",
+            "LATERAL_MOVEMENT",
+            "BRUTE_FORCE",
+            "DISTRIBUTED_LOAD"
+          ],
+          "matrix": [
+            [
+              159,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              16,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              8,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              14,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              31,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              18,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              20
+            ]
+          ]
+        },
+        "binary": {
+          "false_positive_rate": 0.0124,
+          "false_positive_rate_ci95": [
+            0.0034,
+            0.0442
+          ],
+          "detection_rate": 1.0,
+          "detection_rate_ci95": [
+            0.9653,
+            1.0
+          ]
+        }
+      }
+    },
+    "s0_down": {
+      "threshold": {
+        "windows": 205,
+        "accuracy": 0.9854,
+        "macro_f1": 0.9817,
+        "per_class": {
+          "NORMAL": {
+            "support": 144,
+            "precision": 0.9796,
+            "precision_ci95": [
+              0.9417,
+              0.993
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.974,
+              1.0
+            ],
+            "f1": 0.9897,
+            "false_positive_rate": 0.0492,
+            "tp": 144,
+            "fp": 3,
+            "fn": 0
+          },
+          "PORT_SCAN": {
+            "support": 20,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.8157,
+              1.0
+            ],
+            "recall": 0.85,
+            "recall_ci95": [
+              0.6396,
+              0.9476
+            ],
+            "f1": 0.9189,
+            "false_positive_rate": 0.0,
+            "tp": 17,
+            "fp": 0,
+            "fn": 3
+          },
+          "ICMP_FLOOD": {
+            "support": 12,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7575,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7575,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 12,
+            "fp": 0,
+            "fn": 0
+          },
+          "SYN_ANOMALY": {
+            "support": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "false_positive_rate": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "UDP_ANOMALY": {
+            "support": 15,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7961,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7961,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0
+          },
+          "LATERAL_MOVEMENT": {
+            "support": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "false_positive_rate": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "BRUTE_FORCE": {
+            "support": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "false_positive_rate": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "DISTRIBUTED_LOAD": {
+            "support": 14,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7847,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "NORMAL",
+            "PORT_SCAN",
+            "ICMP_FLOOD",
+            "SYN_ANOMALY",
+            "UDP_ANOMALY",
+            "LATERAL_MOVEMENT",
+            "BRUTE_FORCE",
+            "DISTRIBUTED_LOAD"
+          ],
+          "matrix": [
+            [
+              144,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              17,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              12,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14
+            ]
+          ]
+        },
+        "binary": {
+          "false_positive_rate": 0.0,
+          "false_positive_rate_ci95": [
+            0.0,
+            0.026
+          ],
+          "detection_rate": 0.9508,
+          "detection_rate_ci95": [
+            0.8651,
+            0.9831
+          ]
+        }
+      },
+      "random_forest": {
+        "windows": 205,
+        "accuracy": 0.9902,
+        "macro_f1": 0.9937,
+        "per_class": {
+          "NORMAL": {
+            "support": 144,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.9737,
+              1.0
+            ],
+            "recall": 0.9861,
+            "recall_ci95": [
+              0.9508,
+              0.9962
+            ],
+            "f1": 0.993,
+            "false_positive_rate": 0.0,
+            "tp": 142,
+            "fp": 0,
+            "fn": 2
+          },
+          "PORT_SCAN": {
+            "support": 20,
+            "precision": 0.9524,
+            "precision_ci95": [
+              0.7733,
+              0.9915
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.8389,
+              1.0
+            ],
+            "f1": 0.9756,
+            "false_positive_rate": 0.0054,
+            "tp": 20,
+            "fp": 1,
+            "fn": 0
+          },
+          "ICMP_FLOOD": {
+            "support": 12,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7575,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7575,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 12,
+            "fp": 0,
+            "fn": 0
+          },
+          "SYN_ANOMALY": {
+            "support": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "false_positive_rate": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "UDP_ANOMALY": {
+            "support": 15,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7961,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7961,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 15,
+            "fp": 0,
+            "fn": 0
+          },
+          "LATERAL_MOVEMENT": {
+            "support": 0,
+            "precision": null,
+            "precision_ci95": null,
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "false_positive_rate": 0.0,
+            "tp": 0,
+            "fp": 0,
+            "fn": 0
+          },
+          "BRUTE_FORCE": {
+            "support": 0,
+            "precision": 0.0,
+            "precision_ci95": [
+              0.0,
+              0.7935
+            ],
+            "recall": null,
+            "recall_ci95": null,
+            "f1": null,
+            "false_positive_rate": 0.0049,
+            "tp": 0,
+            "fp": 1,
+            "fn": 0
+          },
+          "DISTRIBUTED_LOAD": {
+            "support": 14,
+            "precision": 1.0,
+            "precision_ci95": [
+              0.7847,
+              1.0
+            ],
+            "recall": 1.0,
+            "recall_ci95": [
+              0.7847,
+              1.0
+            ],
+            "f1": 1.0,
+            "false_positive_rate": 0.0,
+            "tp": 14,
+            "fp": 0,
+            "fn": 0
+          }
+        },
+        "confusion_matrix": {
+          "labels": [
+            "NORMAL",
+            "PORT_SCAN",
+            "ICMP_FLOOD",
+            "SYN_ANOMALY",
+            "UDP_ANOMALY",
+            "LATERAL_MOVEMENT",
+            "BRUTE_FORCE",
+            "DISTRIBUTED_LOAD"
+          ],
+          "matrix": [
+            [
+              142,
+              1,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              20,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              12,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              15,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              0,
+              14
+            ]
+          ]
+        },
+        "binary": {
+          "false_positive_rate": 0.0139,
+          "false_positive_rate_ci95": [
+            0.0038,
+            0.0492
+          ],
+          "detection_rate": 1.0,
+          "detection_rate_ci95": [
+            0.9408,
+            1.0
+          ]
+        }
+      }
+    }
+  },
+  "consistency": {
+    "threshold_live_agreement": 1.0,
+    "model_live_agreement": 1.0,
+    "windows_with_live_model": 473
+  },
+  "resources": {
+    "inference_ms_per_window_p50": 32.2,
+    "inference_ms_per_window_p95": 32.699,
+    "batch_inference_ms": 47.09,
+    "model_bytes": 2025273,
+    "detector": {
+      "cpu_s": 35.91,
+      "max_rss_mb": 163.8,
+      "packets": 494379,
+      "copies_merged": 427134,
+      "windows": 505
+    }
+  },
+  "live": {
+    "A01 PORT_SCAN": {
+      "sessions": 3,
+      "ml": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 2.39,
+        "first_alert_s_max": 3.94
+      },
+      "policy": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 0.13,
+        "first_alert_s_max": 0.13
+      },
+      "suricata": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 0.27,
+        "first_alert_s_max": 0.5
+      },
+      "threshold": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 2.39,
+        "first_alert_s_max": 3.94
+      }
+    },
+    "A02 PORT_SCAN": {
+      "sessions": 2,
+      "ml": {
+        "sessions_alerted": 2,
+        "first_alert_s_median": 5.05,
+        "first_alert_s_max": 5.97
+      },
+      "policy": {
+        "sessions_alerted": 2,
+        "first_alert_s_median": 0.13,
+        "first_alert_s_max": 0.13
+      },
+      "threshold": {
+        "sessions_alerted": 2,
+        "first_alert_s_median": 17.54,
+        "first_alert_s_max": 20.95
+      }
+    },
+    "A03 ICMP_FLOOD": {
+      "sessions": 3,
+      "ml": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 5.62,
+        "first_alert_s_max": 7.55
+      },
+      "threshold": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 5.62,
+        "first_alert_s_max": 7.55
+      }
+    },
+    "A04 SYN_ANOMALY": {
+      "sessions": 3,
+      "ml": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 3.15,
+        "first_alert_s_max": 4.57
+      },
+      "suricata": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 0.29,
+        "first_alert_s_max": 0.3
+      },
+      "threshold": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 3.15,
+        "first_alert_s_max": 4.57
+      }
+    },
+    "A05 UDP_ANOMALY": {
+      "sessions": 3,
+      "ml": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 3.55,
+        "first_alert_s_max": 6.89
+      },
+      "threshold": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 3.55,
+        "first_alert_s_max": 6.89
+      }
+    },
+    "A06 LATERAL_MOVEMENT": {
+      "sessions": 3,
+      "ml": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 3.91,
+        "first_alert_s_max": 4.8
+      },
+      "policy": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 0.13,
+        "first_alert_s_max": 0.13
+      },
+      "suricata": {
+        "sessions_alerted": 2,
+        "first_alert_s_median": 3.78,
+        "first_alert_s_max": 4.48
+      },
+      "threshold": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 8.54,
+        "first_alert_s_max": 8.91
+      }
+    },
+    "A07 BRUTE_FORCE": {
+      "sessions": 3,
+      "ml": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 5.31,
+        "first_alert_s_max": 6.8
+      },
+      "policy": {
+        "sessions_alerted": 1,
+        "first_alert_s_median": 0.13,
+        "first_alert_s_max": 0.13
+      },
+      "suricata": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 2.55,
+        "first_alert_s_max": 3.8
+      },
+      "threshold": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 6.8,
+        "first_alert_s_max": 8.2
+      }
+    },
+    "A08 DISTRIBUTED_LOAD": {
+      "sessions": 3,
+      "ml": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 3.88,
+        "first_alert_s_max": 6.51
+      },
+      "suricata": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 0.48,
+        "first_alert_s_max": 0.59
+      },
+      "threshold": {
+        "sessions_alerted": 3,
+        "first_alert_s_median": 3.88,
+        "first_alert_s_max": 6.51
+      }
+    },
+    "N01 NORMAL": {
+      "sessions": 12,
+      "suricata": {
+        "sessions_alerted": 1,
+        "first_alert_s_median": 0.13,
+        "first_alert_s_max": 0.13
+      }
+    },
+    "N02 NORMAL": {
+      "sessions": 2,
+      "policy": {
+        "sessions_alerted": 2,
+        "first_alert_s_median": 0.21,
+        "first_alert_s_max": 0.23
+      },
+      "suricata": {
+        "sessions_alerted": 2,
+        "first_alert_s_median": 0.21,
+        "first_alert_s_max": 0.23
+      }
+    },
+    "N03 NORMAL": {
+      "sessions": 2,
+      "suricata": {
+        "sessions_alerted": 2,
+        "first_alert_s_median": 0.42,
+        "first_alert_s_max": 0.48
+      }
+    }
+  }
+}

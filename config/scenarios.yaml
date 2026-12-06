@@ -1,0 +1,182 @@
+# =============================================================================
+# Enterprise SDN Sentinel V2: experimental scenario catalogue (spec section 9).
+# Validated against config/lab.yaml and config/policies.yaml by
+# sentinel.config.scenarios.
+#
+# Safety: every scenario runs inside the Mininet namespaces only, is bounded in
+# duration and rate, and targets lab hosts exclusively. Each run gets a
+# test_run_id and produces captures, logs, ground truth and a verdict.
+# =============================================================================
+schema_version: 1
+
+limits:
+  max_duration_s: 180
+  max_rate_pps: 2000
+  max_ports_scanned: 100
+
+scenarios:
+  # ------------------------------------------------------------------ normal
+  - id: N01
+    title: Legitimate ping and HTTP
+    category: normal
+    phase: 2
+    flows:
+      - {src: u1, dst: app1, proto: icmp}
+      - {src: u1, dst: app1, proto: tcp, port: 80}
+      - {src: ext1, dst: web1, proto: tcp, port: 80}
+    expected: {verdict: allow, class: NORMAL}
+    measures: [availability, rtt_ms]
+    bounds: {duration_s: 30, rate_pps: 5}
+
+  - id: N02
+    title: Zone isolation
+    category: normal
+    phase: 2
+    flows:
+      - {src: ext1, dst: db1, proto: tcp, port: 5432}
+      - {src: ext1, dst: admin1, proto: icmp}
+      - {src: u1, dst: db1, proto: tcp, port: 5432}
+    expected: {verdict: deny, class: NORMAL}
+    measures: [denied_flows, nft_counters]
+    bounds: {duration_s: 30, rate_pps: 5}
+
+  - id: N03
+    title: Legitimate burst (false-positive check)
+    category: normal
+    phase: 5
+    flows:
+      - {src: u1, dst: app1, proto: tcp, port: 80}
+    expected: {verdict: allow, class: NORMAL, no_mitigation: true}
+    measures: [false_positive_rate, sla_availability]
+    bounds: {duration_s: 60, rate_pps: 400}
+
+  # ------------------------------------------------------------------ attacks
+  - id: A01
+    title: Fast port scan of the DMZ
+    category: attack
+    phase: 5
+    flows:
+      - {src: ext1, dst: web1, proto: tcp, ports_scanned: 100}
+    expected: {class: PORT_SCAN, detectors: [suricata, tcp_scan]}
+    measures: [unique_ports, alert_latency_s]
+    bounds: {duration_s: 20, rate_pps: 200}
+
+  - id: A02
+    title: Slow port scan
+    category: attack
+    phase: 5
+    flows:
+      - {src: ext1, dst: web1, proto: tcp, ports_scanned: 30}
+    expected: {class: PORT_SCAN, detectors: [tcp_scan], correlation_windows_s: [30, 120]}
+    measures: [detection_rate]
+    bounds: {duration_s: 150, rate_pps: 1}
+
+  - id: A03
+    title: Intensive ICMP with approved mitigation
+    category: attack
+    phase: 6
+    flows:
+      - {src: u2, dst: app1, proto: icmp}
+    expected: {class: ICMP_FLOOD, detectors: [icmp_ml], action: BLOCK_ICMP_PAIR}
+    measures: [time_to_detect_s, time_to_verified_block_s, icmp_loss_during_block]
+    bounds: {duration_s: 90, rate_pps: 1000}
+
+  - id: A04
+    title: Bounded abnormal SYN rate
+    category: attack
+    phase: 5
+    flows:
+      - {src: ext1, dst: web1, proto: tcp, port: 80}
+    expected: {class: SYN_ANOMALY, detectors: [syn_anomaly, suricata], action: BLOCK_TCP_SOURCE_TO_SERVICE}
+    measures: [syn_rate, time_to_detect_s]
+    bounds: {duration_s: 30, rate_pps: 800}
+
+  - id: A05
+    title: Bounded abnormal UDP traffic
+    category: attack
+    phase: 5
+    flows:
+      - {src: u3, dst: dns1, proto: udp, port: 53}
+    expected: {class: UDP_ANOMALY, detectors: [udp_anomaly]}
+    measures: [throughput_bps, false_positive_rate]
+    bounds: {duration_s: 30, rate_pps: 1000}
+
+  - id: A06
+    title: Simulated lateral movement
+    category: attack
+    phase: 5
+    flows:
+      - {src: u2, dst: db1, proto: tcp, port: 5432}
+      - {src: u2, dst: backup1, proto: tcp, port: 22}
+      - {src: u2, dst: admin1, proto: tcp, port: 22}
+    expected: {verdict: deny, class: LATERAL_MOVEMENT, detectors: [policy]}
+    measures: [correlated_incidents, acl_hits]
+    bounds: {duration_s: 60, rate_pps: 10}
+
+  - id: A07
+    title: Failed SSH logins (test exception)
+    category: attack
+    phase: 6
+    requires_exception: FW-900
+    flows:
+      - {src: ext1, dst: web1, proto: tcp, port: 22}
+    expected: {class: BRUTE_FORCE, detectors: [suricata, auth_log]}
+    measures: [failed_logins, correlation_latency_s]
+    bounds: {duration_s: 60, rate_pps: 2}
+
+  - id: A08
+    title: Multi-source load on the web server
+    category: attack
+    phase: 5
+    flows:
+      - {src: ext1, dst: web1, proto: tcp, port: 80}
+      - {src: ext2, dst: web1, proto: tcp, port: 80}
+    expected: {class: DISTRIBUTED_LOAD, detectors: [syn_anomaly, suricata]}
+    measures: [per_target_aggregation, service_health]
+    bounds: {duration_s: 45, rate_pps: 500}
+
+  # ------------------------------------------------------------------ failures
+  - id: F01
+    title: Primary uplink down
+    category: failure
+    phase: 1
+    fault: {kind: link_down, link: s0-s1}
+    flows:
+      - {src: t1, dst: t2, proto: icmp}
+    expected: {reroute_via: s6, class: LINK_DOWN}
+    measures: [packets_lost, t_detect_s, t_reprogrammed_s, t_first_success_s, loops_detected]
+    # Two 100 Hz probes (t1->t2 across the core, u1->app1 through r1).
+    bounds: {duration_s: 60, rate_pps: 200}
+
+  - id: F02
+    title: Core A switch failure
+    category: failure
+    phase: 1
+    fault: {kind: switch_down, switch: s0}
+    flows:
+      - {src: t1, dst: t2, proto: icmp}
+    expected: {reroute_via: s6, class: SWITCH_DOWN}
+    measures: [packets_lost, t_detect_s, t_reprogrammed_s, t_first_success_s, loops_detected]
+    bounds: {duration_s: 90, rate_pps: 200}
+
+  - id: F03
+    title: Core restoration and bounded flapping
+    category: failure
+    phase: 3
+    fault: {kind: switch_flap, switch: s0, cycles: 3}
+    flows:
+      - {src: t1, dst: t2, proto: icmp}
+    expected: {class: SWITCH_FLAP, stable_path: true}
+    measures: [path_changes, loops_detected, hysteresis_s, packets_lost]
+    bounds: {duration_s: 180, rate_pps: 200}
+
+  - id: F04
+    title: Sensor visibility loss
+    category: failure
+    phase: 4
+    fault: {kind: sensor_down, tunnel: mir-s0}
+    flows:
+      - {src: u1, dst: app1, proto: icmp}
+    expected: {class: SENSOR_OFFLINE, sensor_state: offline}
+    measures: [time_to_offline_s]
+    bounds: {duration_s: 60, rate_pps: 5}

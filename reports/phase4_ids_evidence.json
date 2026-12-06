@@ -1,0 +1,527 @@
+{
+  "phase": 4,
+  "criterion": "AC4 multi-switch telemetry and IDS",
+  "deployment": "https://51-21-47-33.sslip.io (AWS eu-north-1)",
+  "procedure": [
+    "A01, A04, A07 run from the Security events page API, 25 s apart, nominal fabric (s0 active core)",
+    "F04: mirror on s0 detached for 12 s via POST /api/v1/security/sensors/mir-s0 then re-attached",
+    "s0 stopped (all ports down, controller detached); A01 repeated; s0 restored"
+  ],
+  "checks": {
+    "all_switches_fresh": true,
+    "max_stats_age_s": 3.54,
+    "every_test_run_detected": true,
+    "alerts_labelled_with_own_run": true,
+    "sensor_offline_on_detach": true,
+    "sensor_recovered_on_reattach": true,
+    "s6_captures_when_s0_down": true,
+    "suricata_kernel_drops": 0
+  },
+  "generated_at": 1796513692.6378825,
+  "switch_telemetry": [
+    {
+      "name": "s0",
+      "telemetry": "fresh",
+      "stats_age_s": 3.54,
+      "stats_observed_at": "2026-12-05T23:34:48.311Z"
+    },
+    {
+      "name": "s6",
+      "telemetry": "fresh",
+      "stats_age_s": 3.54,
+      "stats_observed_at": "2026-12-05T23:34:48.312Z"
+    },
+    {
+      "name": "s1",
+      "telemetry": "fresh",
+      "stats_age_s": 3.54,
+      "stats_observed_at": "2026-12-05T23:34:48.311Z"
+    },
+    {
+      "name": "s2",
+      "telemetry": "fresh",
+      "stats_age_s": 3.54,
+      "stats_observed_at": "2026-12-05T23:34:48.312Z"
+    },
+    {
+      "name": "s3",
+      "telemetry": "fresh",
+      "stats_age_s": 3.54,
+      "stats_observed_at": "2026-12-05T23:34:48.314Z"
+    },
+    {
+      "name": "s4",
+      "telemetry": "fresh",
+      "stats_age_s": 3.54,
+      "stats_observed_at": "2026-12-05T23:34:48.308Z"
+    },
+    {
+      "name": "s5",
+      "telemetry": "fresh",
+      "stats_age_s": 3.54,
+      "stats_observed_at": "2026-12-05T23:34:48.312Z"
+    }
+  ],
+  "sensors": [
+    {
+      "iface": "mir-s0",
+      "switch": "s0",
+      "key": 100,
+      "state": "ACTIVE",
+      "reason": "10 packets/s mirrored",
+      "pps": 9.599111562941376,
+      "observed_at": 1796513689.0469983,
+      "rx_packets": 26749,
+      "detail": {
+        "reason": "10 packets/s mirrored",
+        "iface_up": true,
+        "rx_dropped": 0,
+        "mirror": true,
+        "mirror_tx_packets": 720,
+        "tunnel_link_state": "up",
+        "switch_alive": true,
+        "last_packet_at": 1796513689.0469983,
+        "transport": "gre",
+        "key": 100
+      }
+    },
+    {
+      "iface": "mir-s6",
+      "switch": "s6",
+      "key": 106,
+      "state": "STANDBY",
+      "reason": "no traffic on this core",
+      "pps": 0.0,
+      "observed_at": 1796513689.0469983,
+      "rx_packets": 559,
+      "detail": {
+        "reason": "no traffic on this core",
+        "iface_up": true,
+        "rx_dropped": 0,
+        "mirror": true,
+        "mirror_tx_packets": 509,
+        "tunnel_link_state": "up",
+        "switch_alive": true,
+        "last_packet_at": 1796513634.0407465,
+        "transport": "gre",
+        "key": 106
+      }
+    }
+  ],
+  "services": [
+    {
+      "service_id": "collector",
+      "status": "ok",
+      "last_heartbeat": 1796513689.0628512,
+      "last_event": 1796513689.0628502,
+      "error_count": 0,
+      "version": "2.0.0",
+      "detail": {
+        "alerts": 6,
+        "duplicates": 0,
+        "controller": 0,
+        "sensor_events": 6,
+        "malformed": 0
+      },
+      "age_s": 3.5
+    },
+    {
+      "service_id": "controller",
+      "status": "ok",
+      "last_heartbeat": 1796513689.0624964,
+      "last_event": null,
+      "error_count": 0,
+      "version": "2.0.0",
+      "detail": {
+        "state_age_s": 0.2
+      },
+      "age_s": 3.5
+    },
+    {
+      "service_id": "lab-agent",
+      "status": "ok",
+      "last_heartbeat": 1796513689.06168,
+      "last_event": null,
+      "error_count": 0,
+      "version": "2.0.0",
+      "detail": {},
+      "age_s": 3.5
+    },
+    {
+      "service_id": "suricata",
+      "status": "ok",
+      "last_heartbeat": 1796513689.0628345,
+      "last_event": 1796513687.047185,
+      "error_count": 0,
+      "version": "2.0.0",
+      "detail": {
+        "uptime_s": 359,
+        "kernel_packets": 10782,
+        "kernel_drops": 0,
+        "decoder_packets": 10786,
+        "alerts": 6,
+        "rules_loaded": 53612,
+        "rules_failed": 0
+      },
+      "age_s": 3.5
+    }
+  ],
+  "counts": {
+    "by_severity": {
+      "info": 23,
+      "low": 16,
+      "medium": 14,
+      "high": 2,
+      "critical": 0
+    },
+    "by_source": {
+      "controller": 2,
+      "sensor": 26,
+      "suricata": 27
+    },
+    "by_classification": {
+      "AVAILABILITY": 26,
+      "BRUTE_FORCE": 2,
+      "DISTRIBUTED_LOAD": 2,
+      "INTEGRITY": 2,
+      "PORT_SCAN": 3,
+      "SIGNATURE": 18,
+      "SYN_ANOMALY": 2
+    }
+  },
+  "test_runs": [
+    {
+      "test_run_id": "140f8983-1665-4509-b40a-09d6de0c9a97",
+      "scenario_id": "A01",
+      "kind": "tcp_scan",
+      "src": "ext1",
+      "dst": "web1",
+      "started_at": 1796513606.243586,
+      "ended_at": 1796513607.876929,
+      "status": "done",
+      "alerts": [
+        {
+          "event_id": "cd906c6c-5e25-4f0a-aaa2-2021988d9e1d",
+          "ts": 1796513606.425253,
+          "signature": "SENTINEL SCAN connection attempts to many unoffered TCP ports",
+          "classification": "PORT_SCAN",
+          "severity": "medium",
+          "capture_source_switch": "s6",
+          "copies": 1
+        }
+      ],
+      "attempts": 100
+    },
+    {
+      "test_run_id": "34a31bb4-13f9-4408-90b8-01d50a844fac",
+      "scenario_id": "A07",
+      "kind": "ssh_attempts",
+      "src": "ext1",
+      "dst": "web1",
+      "started_at": 1796513434.077973,
+      "ended_at": 1796513440.7162087,
+      "status": "done",
+      "alerts": [
+        {
+          "event_id": "095ea3bd-6e8f-4768-a4f9-2b7ee5ca5e55",
+          "ts": 1796513435.190765,
+          "signature": "ET SCAN Potential SSH Scan",
+          "classification": "SIGNATURE",
+          "severity": "medium",
+          "capture_source_switch": "s0",
+          "copies": 1
+        },
+        {
+          "event_id": "6a9fa546-ce81-49a4-b5c4-00163fa35e15",
+          "ts": 1796513436.191111,
+          "signature": "SENTINEL BRUTE-FORCE repeated SSH connection attempts from one source",
+          "classification": "BRUTE_FORCE",
+          "severity": "high",
+          "capture_source_switch": "s0",
+          "copies": 1
+        }
+      ],
+      "attempts": 12
+    },
+    {
+      "test_run_id": "63fbc324-2748-4360-a03d-a61997e3368f",
+      "scenario_id": "A04",
+      "kind": "syn_burst",
+      "src": "ext1",
+      "dst": "web1",
+      "started_at": 1796513405.9272437,
+      "ended_at": 1796513409.0617316,
+      "status": "done",
+      "alerts": [
+        {
+          "event_id": "d47d8114-287c-4944-a306-5321e42f9441",
+          "ts": 1796513406.289368,
+          "signature": "SENTINEL DOS abnormal SYN rate to a web service from one source",
+          "classification": "SYN_ANOMALY",
+          "severity": "medium",
+          "capture_source_switch": "s0",
+          "copies": 1
+        },
+        {
+          "event_id": "dc85c7a5-2373-4c02-8d45-622b0b229b7c",
+          "ts": 1796513406.706051,
+          "signature": "SENTINEL DOS high SYN rate towards one web server",
+          "classification": "DISTRIBUTED_LOAD",
+          "severity": "medium",
+          "capture_source_switch": "s0",
+          "copies": 1
+        }
+      ],
+      "attempts": 900
+    },
+    {
+      "test_run_id": "17789d7d-318b-423e-8981-69862b91420b",
+      "scenario_id": "A01",
+      "kind": "tcp_scan",
+      "src": "ext1",
+      "dst": "web1",
+      "started_at": 1796513379.2556908,
+      "ended_at": 1796513380.9106688,
+      "status": "done",
+      "alerts": [
+        {
+          "event_id": "c39711c9-247d-4a74-a293-952900a629ee",
+          "ts": 1796513379.459063,
+          "signature": "SENTINEL SCAN connection attempts to many unoffered TCP ports",
+          "classification": "PORT_SCAN",
+          "severity": "medium",
+          "capture_source_switch": "s0",
+          "copies": 1
+        }
+      ],
+      "attempts": 100
+    }
+  ],
+  "events": [
+    {
+      "timestamp": "2026-12-05T23:33:59.041Z",
+      "source": "sensor",
+      "event_type": "SENSOR_STANDBY",
+      "classification": "AVAILABILITY",
+      "severity": "info",
+      "scenario_id": null,
+      "is_synthetic": false,
+      "capture_interface": "mir-s6",
+      "capture_source_switch": "s6",
+      "src_ip": null,
+      "dst_ip": null,
+      "src_zone": null,
+      "dst_zone": null,
+      "vlan": null,
+      "signature": "sensor mir-s6 (s6) ACTIVE -> STANDBY: no traffic on this core",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:33:49.040Z",
+      "source": "sensor",
+      "event_type": "SENSOR_ACTIVE",
+      "classification": "AVAILABILITY",
+      "severity": "info",
+      "scenario_id": null,
+      "is_synthetic": false,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": null,
+      "dst_ip": null,
+      "src_zone": null,
+      "dst_zone": null,
+      "vlan": null,
+      "signature": "sensor mir-s0 (s0) STANDBY -> ACTIVE: 2 packets/s mirrored",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:33:26.425Z",
+      "source": "suricata",
+      "event_type": "SCAN_SUSPECTED",
+      "classification": "PORT_SCAN",
+      "severity": "medium",
+      "scenario_id": "A01",
+      "is_synthetic": true,
+      "capture_interface": "mir-s6",
+      "capture_source_switch": "s6",
+      "src_ip": "172.16.50.10",
+      "dst_ip": "10.10.30.10",
+      "src_zone": "EXTERNAL",
+      "dst_zone": "DMZ",
+      "vlan": 50,
+      "signature": "SENTINEL SCAN connection attempts to many unoffered TCP ports",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:33:24.036Z",
+      "source": "sensor",
+      "event_type": "SENSOR_STANDBY",
+      "classification": "AVAILABILITY",
+      "severity": "info",
+      "scenario_id": null,
+      "is_synthetic": false,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": null,
+      "dst_ip": null,
+      "src_zone": null,
+      "dst_zone": null,
+      "vlan": null,
+      "signature": "sensor mir-s0 (s0) ACTIVE -> STANDBY: core switch down: nothing to mirror",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:33:19.036Z",
+      "source": "sensor",
+      "event_type": "SENSOR_ACTIVE",
+      "classification": "AVAILABILITY",
+      "severity": "info",
+      "scenario_id": null,
+      "is_synthetic": false,
+      "capture_interface": "mir-s6",
+      "capture_source_switch": "s6",
+      "src_ip": null,
+      "dst_ip": null,
+      "src_zone": null,
+      "dst_zone": null,
+      "vlan": null,
+      "signature": "sensor mir-s6 (s6) STANDBY -> ACTIVE: 2 packets/s mirrored",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:32:59.033Z",
+      "source": "sensor",
+      "event_type": "SENSOR_RECOVERED",
+      "classification": "AVAILABILITY",
+      "severity": "info",
+      "scenario_id": null,
+      "is_synthetic": false,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": null,
+      "dst_ip": null,
+      "src_zone": null,
+      "dst_zone": null,
+      "vlan": null,
+      "signature": "sensor mir-s0 (s0) OFFLINE -> ACTIVE: 10 packets/s mirrored",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:32:49.032Z",
+      "source": "sensor",
+      "event_type": "SENSOR_OFFLINE",
+      "classification": "AVAILABILITY",
+      "severity": "medium",
+      "scenario_id": null,
+      "is_synthetic": false,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": null,
+      "dst_ip": null,
+      "src_zone": null,
+      "dst_zone": null,
+      "vlan": null,
+      "signature": "sensor mir-s0 (s0) ACTIVE -> OFFLINE: mirror detached on VM1",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:30:36.191Z",
+      "source": "suricata",
+      "event_type": "SSH_BRUTE_FORCE_SUSPECTED",
+      "classification": "BRUTE_FORCE",
+      "severity": "high",
+      "scenario_id": "A07",
+      "is_synthetic": true,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": "172.16.50.10",
+      "dst_ip": "10.10.30.10",
+      "src_zone": "EXTERNAL",
+      "dst_zone": "DMZ",
+      "vlan": 50,
+      "signature": "SENTINEL BRUTE-FORCE repeated SSH connection attempts from one source",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:30:35.190Z",
+      "source": "suricata",
+      "event_type": "IDS_ALERT",
+      "classification": "SIGNATURE",
+      "severity": "medium",
+      "scenario_id": "A07",
+      "is_synthetic": true,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": "172.16.50.10",
+      "dst_ip": "10.10.30.10",
+      "src_zone": "EXTERNAL",
+      "dst_zone": "DMZ",
+      "vlan": 50,
+      "signature": "ET SCAN Potential SSH Scan",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:30:06.706Z",
+      "source": "suricata",
+      "event_type": "SYN_RATE_ANOMALY",
+      "classification": "DISTRIBUTED_LOAD",
+      "severity": "medium",
+      "scenario_id": "A04",
+      "is_synthetic": true,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": "172.16.50.10",
+      "dst_ip": "10.10.30.10",
+      "src_zone": "EXTERNAL",
+      "dst_zone": "DMZ",
+      "vlan": 30,
+      "signature": "SENTINEL DOS high SYN rate towards one web server",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:30:06.289Z",
+      "source": "suricata",
+      "event_type": "SYN_RATE_ANOMALY",
+      "classification": "SYN_ANOMALY",
+      "severity": "medium",
+      "scenario_id": "A04",
+      "is_synthetic": true,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": "172.16.50.10",
+      "dst_ip": "10.10.30.10",
+      "src_zone": "EXTERNAL",
+      "dst_zone": "DMZ",
+      "vlan": 30,
+      "signature": "SENTINEL DOS abnormal SYN rate to a web service from one source",
+      "copies": 1
+    },
+    {
+      "timestamp": "2026-12-05T23:29:39.459Z",
+      "source": "suricata",
+      "event_type": "SCAN_SUSPECTED",
+      "classification": "PORT_SCAN",
+      "severity": "medium",
+      "scenario_id": "A01",
+      "is_synthetic": true,
+      "capture_interface": "mir-s0",
+      "capture_source_switch": "s0",
+      "src_ip": "172.16.50.10",
+      "dst_ip": "10.10.30.10",
+      "src_zone": "EXTERNAL",
+      "dst_zone": "DMZ",
+      "vlan": 50,
+      "signature": "SENTINEL SCAN connection attempts to many unoffered TCP ports",
+      "copies": 1
+    }
+  ],
+  "telemetry_series_points": {
+    "s0": 171,
+    "s1": 178,
+    "s2": 178,
+    "s3": 178,
+    "s4": 178,
+    "s5": 178,
+    "s6": 178
+  }
+}

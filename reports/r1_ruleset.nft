@@ -1,0 +1,40 @@
+# Generated from config/policies.yaml - do not edit by hand.
+table inet sentinel
+delete table inet sentinel
+table inet sentinel {
+  chain input {
+    type filter hook input priority filter; policy drop;
+    ct state established,related accept comment "established"
+    iifname "lo" accept
+    iifname "r1-eth0.10" ip daddr 10.10.10.1 meta l4proto icmp counter accept comment "gateway-icmp-10"
+    iifname "r1-eth0.20" ip daddr 10.10.20.1 meta l4proto icmp counter accept comment "gateway-icmp-20"
+    iifname "r1-eth0.30" ip daddr 10.10.30.1 meta l4proto icmp counter accept comment "gateway-icmp-30"
+    iifname "r1-eth0.40" ip daddr 10.10.40.1 meta l4proto icmp counter accept comment "gateway-icmp-40"
+    iifname "r1-eth0.50" ip daddr 172.16.50.1 meta l4proto icmp counter accept comment "gateway-icmp-50"
+    counter drop comment "input-default"
+  }
+  chain forward {
+    type filter hook forward priority filter; policy drop;
+    ct state established,related counter accept comment "established"
+    ct state invalid counter drop comment "invalid"
+    iifname "r1-eth0.10" ip saddr != 10.10.10.0/24 counter log prefix "SENTINEL SPOOF DROP " drop comment "antispoof-10"
+    iifname "r1-eth0.20" ip saddr != 10.10.20.0/24 counter log prefix "SENTINEL SPOOF DROP " drop comment "antispoof-20"
+    iifname "r1-eth0.30" ip saddr != 10.10.30.0/24 counter log prefix "SENTINEL SPOOF DROP " drop comment "antispoof-30"
+    iifname "r1-eth0.40" ip saddr != 10.10.40.0/24 counter log prefix "SENTINEL SPOOF DROP " drop comment "antispoof-40"
+    iifname "r1-eth0.50" ip saddr != 172.16.50.0/24 counter log prefix "SENTINEL SPOOF DROP " drop comment "antispoof-50"
+    ip saddr { 172.16.50.10, 172.16.50.11 } ip daddr { 10.10.10.11, 10.10.10.12, 10.10.10.13, 10.10.20.10, 10.10.20.20, 10.10.20.30, 10.10.40.10, 10.10.40.20 } counter log prefix "SENTINEL FW-041 DROP " drop comment "FW-041"
+    ip saddr { 10.10.10.11, 10.10.10.12, 10.10.10.13 } ip daddr { 10.10.20.20 } tcp dport { 5432 } counter log prefix "SENTINEL FW-030 DROP " drop comment "FW-030"
+    ip saddr { 10.10.30.10, 10.10.30.53 } ip daddr { 10.10.20.10, 10.10.20.20, 10.10.20.30 } tcp dport { 5432 } counter log prefix "SENTINEL FW-031 DROP " drop comment "FW-031"
+    ip saddr { 10.10.10.11, 10.10.10.12, 10.10.10.13 } ip daddr { 10.10.30.10 } tcp dport { 80, 443 } counter accept comment "FW-010"
+    ip saddr { 10.10.10.11, 10.10.10.12, 10.10.10.13 } ip daddr { 10.10.20.10 } meta l4proto icmp counter log prefix "SENTINEL FW-020 ALLOW " accept comment "FW-020"
+    ip saddr { 10.10.10.11, 10.10.10.12, 10.10.10.13 } ip daddr { 10.10.20.10 } tcp dport { 80 } counter accept comment "FW-021"
+    ip saddr { 172.16.50.10, 172.16.50.11 } ip daddr { 10.10.30.10 } tcp dport { 80, 443 } counter accept comment "FW-040"
+    ip saddr { 10.10.40.10, 10.10.40.20 } ip daddr { 10.10.20.10, 10.10.20.20, 10.10.20.30, 10.10.30.10 } tcp dport { 22 } counter accept comment "FW-050"
+    ip saddr { 10.10.10.11, 10.10.10.12, 10.10.10.13, 10.10.20.10, 10.10.20.20, 10.10.20.30, 10.10.30.10, 10.10.30.53, 10.10.40.10, 10.10.40.20, 172.16.50.10, 172.16.50.11 } ip daddr { 10.10.30.53 } udp dport { 53 } counter accept comment "FW-060"
+    ip saddr { 10.10.10.11, 10.10.10.12, 10.10.10.13, 10.10.20.10, 10.10.20.20, 10.10.20.30, 10.10.30.10, 10.10.30.53, 10.10.40.10, 10.10.40.20, 172.16.50.10, 172.16.50.11 } ip daddr { 10.10.30.53 } tcp dport { 53 } counter accept comment "FW-061"
+    counter log prefix "SENTINEL default DROP " drop comment "default"
+  }
+  chain output {
+    type filter hook output priority filter; policy accept;
+  }
+}

@@ -1,0 +1,13 @@
+# Secrets and credentials
+*accessKeys*.csv
+*.pem
+.env
+*.tfvars
+!*.tfvars.example
+*.tfstate*
+.terraform/
+# Runtime
+runtime/
+.venv/
+__pycache__/
+*.tfplan

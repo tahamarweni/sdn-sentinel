@@ -1,0 +1,9 @@
+[Unit]
+Description=SDN Sentinel IDS rules refresh (ET Open via suricata-update)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/suricata-update -q --no-test --no-reload
+ExecStartPost=/bin/systemctl reload sentinel-suricata.service

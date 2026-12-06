@@ -1,0 +1,291 @@
+{
+  "generated_at": 1796521520.5669987,
+  "rule": "validated = recorded evidence meets the criterion; partial = evidence falls short; not validated (non valid\u00e9) = no recorded evidence",
+  "summary": {
+    "validated": 15,
+    "partial": 0,
+    "not validated (non valid\u00e9)": 0
+  },
+  "scenarios": [
+    {
+      "id": "N01",
+      "title": "Legitimate ping and HTTP",
+      "category": "normal",
+      "phase": 2,
+      "expected": "NORMAL",
+      "status": "validated",
+      "evidence": [
+        "phase2_conformance.json",
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "policy_probes": "8/8 allow probes as intended",
+        "holdout_false_alarm_sessions_random_forest": "2/12",
+        "holdout_false_alarm_sessions_threshold": "0/12"
+      }
+    },
+    {
+      "id": "N02",
+      "title": "Zone isolation",
+      "category": "normal",
+      "phase": 2,
+      "expected": "NORMAL",
+      "status": "validated",
+      "evidence": [
+        "phase2_conformance.json",
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "policy_probes": "8/8 deny probes as intended",
+        "holdout_false_alarm_sessions_random_forest": "2/2",
+        "holdout_false_alarm_sessions_threshold": "0/2"
+      }
+    },
+    {
+      "id": "N03",
+      "title": "Legitimate burst (false-positive check)",
+      "category": "normal",
+      "phase": 5,
+      "expected": "NORMAL",
+      "status": "validated",
+      "evidence": [
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "holdout_false_alarm_sessions_random_forest": "0/2",
+        "holdout_false_alarm_sessions_threshold": "0/2",
+        "blocking": "never automatic: every block needs an operator approval"
+      }
+    },
+    {
+      "id": "A01",
+      "title": "Fast port scan of the DMZ",
+      "category": "attack",
+      "phase": 5,
+      "expected": "PORT_SCAN",
+      "status": "validated",
+      "evidence": [
+        "phase4_ids_evidence.json",
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "holdout_random_forest": "3/3 sessions detected, median latency 3.9 s",
+        "holdout_threshold": "3/3 sessions detected, median latency 3.9 s",
+        "live_test_runs": "2/2 raised alerts"
+      }
+    },
+    {
+      "id": "A02",
+      "title": "Slow port scan",
+      "category": "attack",
+      "phase": 5,
+      "expected": "PORT_SCAN",
+      "status": "validated",
+      "evidence": [
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "holdout_random_forest": "2/2 sessions detected, median latency 4.86 s",
+        "holdout_threshold": "2/2 sessions detected, median latency 17.36 s"
+      }
+    },
+    {
+      "id": "A03",
+      "title": "Intensive ICMP with approved mitigation",
+      "category": "attack",
+      "phase": 6,
+      "expected": "ICMP_FLOOD",
+      "status": "validated",
+      "evidence": [
+        "phase5_evaluation_holdout.json",
+        "phase6_incident_response.json"
+      ],
+      "measures": {
+        "holdout_random_forest": "3/3 sessions detected, median latency 3.19 s",
+        "holdout_threshold": "3/3 sessions detected, median latency 5.59 s",
+        "incident": "INC-20261206-8c42ab: 1 action, final state EXPIRED",
+        "time_to_detect_s": 5.38,
+        "approval_to_verified_s": 0.687,
+        "icmp_loss_during_block": 1.0,
+        "icmp_loss_after_removal": 0.0,
+        "packets_dropped": 4052
+      }
+    },
+    {
+      "id": "A04",
+      "title": "Bounded abnormal SYN rate",
+      "category": "attack",
+      "phase": 5,
+      "expected": "SYN_ANOMALY",
+      "status": "validated",
+      "evidence": [
+        "phase4_ids_evidence.json",
+        "phase5_evaluation_holdout.json",
+        "phase6_incident_response.json"
+      ],
+      "measures": {
+        "holdout_random_forest": "3/3 sessions detected, median latency 3.11 s",
+        "holdout_threshold": "3/3 sessions detected, median latency 3.11 s",
+        "live_test_runs": "1/1 raised alerts",
+        "reject_path": "request REJECTED, applying_at=None (no FlowMod)"
+      }
+    },
+    {
+      "id": "A05",
+      "title": "Bounded abnormal UDP traffic",
+      "category": "attack",
+      "phase": 5,
+      "expected": "UDP_ANOMALY",
+      "status": "validated",
+      "evidence": [
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "holdout_random_forest": "3/3 sessions detected, median latency 3.51 s",
+        "holdout_threshold": "3/3 sessions detected, median latency 3.51 s"
+      }
+    },
+    {
+      "id": "A06",
+      "title": "Simulated lateral movement",
+      "category": "attack",
+      "phase": 5,
+      "expected": "LATERAL_MOVEMENT",
+      "status": "validated",
+      "evidence": [
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "holdout_random_forest": "3/3 sessions detected, median latency 3.72 s",
+        "holdout_threshold": "3/3 sessions detected, median latency 8.51 s"
+      }
+    },
+    {
+      "id": "A07",
+      "title": "Failed SSH logins (test exception)",
+      "category": "attack",
+      "phase": 6,
+      "expected": "BRUTE_FORCE",
+      "status": "validated",
+      "evidence": [
+        "phase4_ids_evidence.json",
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "holdout_random_forest": "3/3 sessions detected, median latency 5.2 s",
+        "holdout_threshold": "3/3 sessions detected, median latency 6.56 s",
+        "live_test_runs": "1/1 raised alerts"
+      }
+    },
+    {
+      "id": "A08",
+      "title": "Multi-source load on the web server",
+      "category": "attack",
+      "phase": 5,
+      "expected": "DISTRIBUTED_LOAD",
+      "status": "validated",
+      "evidence": [
+        "phase5_evaluation_holdout.json"
+      ],
+      "measures": {
+        "holdout_random_forest": "3/3 sessions detected, median latency 3.85 s",
+        "holdout_threshold": "3/3 sessions detected, median latency 3.85 s"
+      }
+    },
+    {
+      "id": "F01",
+      "title": "Primary uplink down",
+      "category": "failure",
+      "phase": 1,
+      "expected": "LINK_DOWN",
+      "status": "validated",
+      "evidence": [
+        "phase3_f01_campaign.json"
+      ],
+      "measures": {
+        "repetitions": 3,
+        "failover_ms": "mean 17.1, max 17.7 (n=3)"
+      }
+    },
+    {
+      "id": "F02",
+      "title": "Core A switch failure",
+      "category": "failure",
+      "phase": 1,
+      "expected": "SWITCH_DOWN",
+      "status": "validated",
+      "evidence": [
+        "phase3_f02_campaign.json"
+      ],
+      "measures": {
+        "repetitions": 3,
+        "failover_ms": "mean 40.3, max 46.9 (n=3)"
+      }
+    },
+    {
+      "id": "F03",
+      "title": "Core restoration and bounded flapping",
+      "category": "failure",
+      "phase": 3,
+      "expected": "SWITCH_FLAP",
+      "status": "validated",
+      "evidence": [
+        "phase3_f03_campaign.json"
+      ],
+      "measures": {
+        "repetitions": 1,
+        "failover_ms": "mean 51.5, max 51.5 (n=1)"
+      }
+    },
+    {
+      "id": "F04",
+      "title": "Sensor visibility loss",
+      "category": "failure",
+      "phase": 4,
+      "expected": "SENSOR_OFFLINE",
+      "status": "validated",
+      "evidence": [
+        "phase4_ids_evidence.json"
+      ],
+      "measures": {
+        "sensor_offline_on_detach": true,
+        "sensor_recovered_on_reattach": true,
+        "s6_captures_when_s0_down": true
+      }
+    }
+  ],
+  "sources": [
+    {
+      "file": "reports/phase2_conformance.json",
+      "sha256": "51375d8bd8d8b2bfb0b959f845c2b75a89b875504e6178a083c73b29c00e3894"
+    },
+    {
+      "file": "reports/phase3_f01_campaign.json",
+      "sha256": "c9b712f0137e484b257630421b0183752619322858749d0e93d9bbfa713ac1e4"
+    },
+    {
+      "file": "reports/phase3_f02_campaign.json",
+      "sha256": "77c5270ce5008ef9c8cc518fd4bf038a2fd96e686614b6bb9f1b66420c47f550"
+    },
+    {
+      "file": "reports/phase3_f03_campaign.json",
+      "sha256": "1c605f5ec408aeef642bd181bb2cf9b7434c72ec41837c5249cd62699f48a898"
+    },
+    {
+      "file": "reports/phase4_ids_evidence.json",
+      "sha256": "2eb95c51fd96596387a426ee9f9153f834476ed869347d3687156cce874f5cbe"
+    },
+    {
+      "file": "reports/phase5_evaluation_development.json",
+      "sha256": "bb495a2eed20a9d28ed4e062292184e5d6491880e600e990fb08d4845a51c46d"
+    },
+    {
+      "file": "reports/phase5_evaluation_holdout.json",
+      "sha256": "b35dc2f0bab8410f1f8dc65a90fa48b54f951f3e3c8f23e4bf1abe82b7afd3c9"
+    },
+    {
+      "file": "reports/phase6_incident_response.json",
+      "sha256": "50d1c1beaea91d08fe90153d34f044fdb43305f9259a3812bcd6b64364594d11"
+    }
+  ]
+}

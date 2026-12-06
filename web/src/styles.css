@@ -1,0 +1,89 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/* Design tokens — SOC light theme.
+   Semantic colours follow the specification: teal = online/healthy,
+   amber = pending/attention, red = confirmed incident, violet = ML. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  /* Surfaces: cool light greys, white cards. */
+  --color-canvas: #f4f6fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8fafc;
+  --color-surface-3: #eef2f7;
+  --color-line: #e3e8ef;
+  --color-line-strong: #cbd4e1;
+  --color-ink: #0f172a;
+  --color-ink-2: #3f4b5f;
+  --color-ink-3: #64748b;
+
+  /* Semantic colours, darkened for AA contrast on white; "-dim" = tinted fills. */
+  --color-ok: #0f766e;
+  --color-ok-dim: #d5f5ef;
+  --color-pending: #b45309;
+  --color-pending-dim: #fdefc8;
+  --color-incident: #be123c;
+  --color-incident-dim: #fde1e6;
+  --color-ml: #6d28d9;
+  --color-ml-dim: #ece5fd;
+  --color-info: #0369a1;
+  --color-info-dim: #dcf0fb;
+  --color-brand: #0d9488;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 1px rgb(15 23 42 / 0.03);
+  --shadow-raised: 0 8px 24px -12px rgb(15 23 42 / 0.18);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-canvas text-ink font-sans antialiased;
+    font-feature-settings: "cv11", "ss01", "tnum";
+  }
+  ::selection {
+    background: color-mix(in oklab, var(--color-brand) 22%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-line bg-surface;
+    box-shadow: var(--shadow-card);
+  }
+  .panel-header {
+    @apply flex items-center justify-between gap-3 border-b border-line px-5 py-3.5;
+  }
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.08em] text-ink-3;
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, color-mix(in oklab, var(--color-line) 45%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklab, var(--color-line) 45%, transparent) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.8); opacity: 0.7; }
+  100% { transform: scale(2.2); opacity: 0; }
+}

@@ -1,0 +1,23 @@
+[Unit]
+Description=SDN Sentinel IDS sensor (Suricata on the mirror tunnels)
+Requires=sentinel-sensors.service
+After=sentinel-sensors.service
+
+[Service]
+Type=simple
+RuntimeDirectory=sentinel-suricata
+# Log directory is root:sentinel with setgid: EVE is created 0640, readable by the collector only.
+UMask=0027
+ExecStart=/usr/bin/suricata -c /etc/sdn-sentinel/suricata/suricata.yaml --af-packet
+ExecReload=/bin/kill -USR2 $MAINPID
+Restart=on-failure
+RestartSec=5
+LimitMEMLOCK=infinity
+NoNewPrivileges=true
+ProtectHome=true
+ProtectSystem=full
+ReadWritePaths=/var/log/sentinel/suricata /run/sentinel-suricata /var/lib/suricata
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

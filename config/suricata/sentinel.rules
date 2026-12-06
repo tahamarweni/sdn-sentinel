@@ -1,0 +1,20 @@
+# SDN Sentinel lab rules (SID range 9100000-9100999).
+# Each rule carries `sentinel_class` (scenario class of config/scenarios.yaml)
+# and `sentinel_event` (normalized event_type). Thresholds count packets seen
+# by one sensor; a routed flow crosses the core twice (once per VLAN leg), so
+# its SYNs can be counted twice: the bounds below account for it.
+
+# A01 - fast port scan: many SYNs to ports the lab does not offer.
+alert tcp any any -> $HOME_NET ![22,53,80,443,5432] (msg:"SENTINEL SCAN connection attempts to many unoffered TCP ports"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 15, seconds 5; classtype:attempted-recon; metadata:sentinel_class PORT_SCAN, sentinel_event SCAN_SUSPECTED; sid:9100001; rev:1;)
+
+# A04 - abnormal SYN rate from one source to a web service.
+alert tcp any any -> $HOME_NET [80,443] (msg:"SENTINEL DOS abnormal SYN rate to a web service from one source"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 150, seconds 5; classtype:attempted-dos; metadata:sentinel_class SYN_ANOMALY, sentinel_event SYN_RATE_ANOMALY; sid:9100002; rev:1;)
+
+# A08 - load on one web server from several sources.
+alert tcp any any -> $HOME_NET [80,443] (msg:"SENTINEL DOS high SYN rate towards one web server"; flow:to_server; flags:S,12; threshold:type both, track by_dst, count 400, seconds 5; classtype:attempted-dos; metadata:sentinel_class DISTRIBUTED_LOAD, sentinel_event SYN_RATE_ANOMALY; sid:9100003; rev:1;)
+
+# A07 - repeated SSH connection attempts (brute force), allowed or not by r1.
+alert tcp any any -> $HOME_NET 22 (msg:"SENTINEL BRUTE-FORCE repeated SSH connection attempts from one source"; flow:to_server; flags:S,12; threshold:type both, track by_src, count 8, seconds 60; classtype:attempted-admin; metadata:sentinel_class BRUTE_FORCE, sentinel_event SSH_BRUTE_FORCE_SUSPECTED; sid:9100004; rev:1;)
+
+# A07 - an SSH client banner reaching a server from the simulated Internet.
+alert ssh 172.16.50.0/24 any -> $HOME_NET any (msg:"SENTINEL POLICY SSH session from the external zone"; flow:established,to_server; threshold:type limit, track by_src, count 1, seconds 60; classtype:policy-violation; metadata:sentinel_class BRUTE_FORCE, sentinel_event SSH_FROM_EXTERNAL; sid:9100005; rev:1;)

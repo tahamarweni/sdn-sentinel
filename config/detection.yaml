@@ -1,0 +1,92 @@
+# =============================================================================
+# Enterprise SDN Sentinel V2: behavioural detectors (spec 7.1) and dataset
+# campaigns (spec 7.2). Validated by sentinel.config.detection.
+#
+# Thresholds are environment baselines: they were set from the development
+# campaign only (never from the holdout campaign) and are frozen before the
+# holdout is evaluated. See docs/detection_and_dataset.md.
+# =============================================================================
+schema_version: 1
+
+features:
+  window_s: 5            # one feature vector per source IP every 5 s (non-overlapping)
+  lookbacks_s: [5, 30, 120]
+  dedup_window_s: 1.0    # copies of one packet (two VLAN legs, two cores) count once
+  retention_days: 30
+
+# Evaluation classes (the `expected.class` values of config/scenarios.yaml).
+classes:
+  - NORMAL
+  - PORT_SCAN
+  - ICMP_FLOOD
+  - SYN_ANOMALY
+  - UDP_ANOMALY
+  - LATERAL_MOVEMENT
+  - BRUTE_FORCE
+  - DISTRIBUTED_LOAD
+
+# Threshold baselines. A window matches a rule when every condition holds;
+# rules are tried in order and the first match gives the class.
+rules:
+  - id: lateral_movement
+    class: LATERAL_MOVEMENT
+    severity: high
+    all: {denied_dsts_30: {gte: 2}, denied_30: {gte: 10}}
+  - id: brute_force
+    class: BRUTE_FORCE
+    severity: high
+    all: {ssh_syn_30: {gte: 8}, n_dsts_30: {lte: 2}}
+  - id: tcp_scan_fast
+    class: PORT_SCAN
+    severity: medium
+    all: {syn_ports_5: {gte: 15}}
+  - id: tcp_scan_slow
+    class: PORT_SCAN
+    severity: medium
+    # development campaign dev-1: lowered from 10 to 6 distinct (dst, port) in 120 s:
+    # +8 of 59 A02 windows, 0 of 544 NORMAL windows (NORMAL max is 7, always with
+    # SYN-ACK ratio 1.0). Earlier rules (lateral movement) are unaffected.
+    all: {syn_ports_120: {gte: 6}, synack_ratio_30: {lte: 0.5}}
+  - id: distributed_load
+    class: DISTRIBUTED_LOAD
+    severity: medium
+    all: {dst_syn_rate_5: {gte: 150}, dst_syn_sources_5: {gte: 2}, payload_ratio_5: {lte: 0.3}}
+  - id: syn_anomaly
+    class: SYN_ANOMALY
+    severity: medium
+    all: {syn_rate_5: {gte: 60}, payload_ratio_5: {lte: 0.3}}
+  - id: icmp_flood
+    class: ICMP_FLOOD
+    severity: medium
+    all: {icmp_req_rate_5: {gte: 50}}
+  - id: udp_anomaly
+    class: UDP_ANOMALY
+    severity: medium
+    all: {udp_pps_5: {gte: 100}}
+
+# Single denied initiations are reported (low severity) but are not an attack
+# class: zone-isolation checks (N02) are expected to hit them.
+policy_events:
+  severity: low
+  cooldown_s: 60
+
+live:
+  cooldown_s: 30         # one detection per (detector, source, class) per window of 30 s
+  ml_min_probability: 0.6
+
+# Phase 6 - incident correlation (spec 7.3). Alerts from Suricata, the
+# behavioural detector and the controller that share (classification, source,
+# target zone) join one open incident; an incident closes after a quiet window.
+correlation:
+  min_severity: medium            # low (single policy denials) never opens an incident
+  ignore_classes: [NORMAL, POLICY_VIOLATION]
+  quiet_close_s: 120
+  escalate_after_alerts: 10       # severity +1 level, once
+  escalate_after_targets: 2
+  # Proposed response per class; anything else is ALERT_ONLY (journal and
+  # notification). Every block needs a human approval and is time-limited.
+  responses:
+    ICMP_FLOOD: BLOCK_ICMP_PAIR
+    SYN_ANOMALY: BLOCK_TCP_SOURCE_TO_SERVICE
+    BRUTE_FORCE: BLOCK_TCP_SOURCE_TO_SERVICE
+    DISTRIBUTED_LOAD: BLOCK_TCP_SOURCE_TO_SERVICE

@@ -1,0 +1,34 @@
+[Unit]
+Description=SDN Sentinel behavioural detector (packet features on the GRE sensors, thresholds, model)
+After=network-online.target sentinel-sensors.service
+Wants=network-online.target sentinel-sensors.service
+
+[Service]
+Type=simple
+User=sentinel
+Group=sentinel
+WorkingDirectory=/opt/sdn-sentinel/current
+Environment=SENTINEL_CONFIG_DIR=/opt/sdn-sentinel/current/config
+Environment=SENTINEL_EVENTS_DIR=/var/lib/sentinel/events
+ExecStart=/opt/sdn-sentinel/current/.venv/bin/python -m sentinel.detect.service
+Restart=always
+RestartSec=2
+# Raw packet sockets only: headers are parsed, payloads are never stored.
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/sentinel
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_PACKET AF_UNIX
+LockPersonality=true
+MemoryMax=1G
+CPUQuota=80%
+
+[Install]
+WantedBy=multi-user.target

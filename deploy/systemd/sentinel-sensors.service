@@ -1,0 +1,14 @@
+[Unit]
+Description=SDN Sentinel capture interfaces (mirror tunnels from the VM1 cores)
+After=network-online.target
+Wants=network-online.target
+Before=sentinel-suricata.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+Environment=SENTINEL_CONFIG_DIR=/opt/sdn-sentinel/current/config
+ExecStart=/opt/sdn-sentinel/current/.venv/bin/python -m sentinel.collector.sensors setup
+
+[Install]
+WantedBy=multi-user.target

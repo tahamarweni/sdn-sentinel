@@ -1,0 +1,185 @@
+# =============================================================================
+# Enterprise SDN Sentinel V2: security policy (source of truth).
+# Validated against config/lab.yaml by sentinel.config.policies.
+#
+# Layers:
+#   * r1 (nftables) enforces the interzone matrix: default DROP, then the
+#     explicit ALLOW exceptions below, with ct established,related accepted.
+#   * OpenFlow never installs a path that bypasses r1 between zones; emergency
+#     OVS rules (mitigations) are additive, short-lived and audited.
+# =============================================================================
+schema_version: 1
+
+openflow:
+  # Project conventions, not OpenFlow constraints (spec section 5.2).
+  tables: {ingress: 0, transport: 10, egress: 20, monitoring: 30}
+  priorities:
+    table_miss: 0
+    forwarding: {min: 10, max: 99}
+    security: {min: 100, max: 199}
+    mitigation: {min: 200, max: 299}
+  # 64-bit cookies: the top byte names the subsystem that owns the flow, the
+  # low 56 bits carry an id (path hash, rule number or mitigation request).
+  cookies:
+    prefix_bits: 8
+    subsystems:
+      table_miss: 0x01
+      forwarding: 0x10
+      arp: 0x11
+      security: 0x20
+      monitoring: 0x30
+      mitigation: 0x40
+      test: 0x50
+
+firewall:
+  default_policy: drop
+  accept_established: true
+  log_denied: true
+  # Ordered by priority (higher wins on r1 as well as for the policy
+  # detector). Selectors are a zone name, a host name, or "any".
+  rules:
+    - id: FW-010
+      owner: network-team
+      priority: 150
+      action: allow
+      src: [USERS]
+      dst: [web1]
+      proto: tcp
+      ports: [80, 443]
+      justification: Web access to the DMZ site.
+    - id: FW-020
+      owner: network-team
+      priority: 150
+      action: allow
+      log: true
+      src: [USERS]
+      dst: [app1]
+      proto: icmp
+      justification: Reachability tests (N01, A03, failover F01-F03); logged.
+    - id: FW-021
+      owner: app-team
+      priority: 150
+      action: allow
+      src: [USERS]
+      dst: [app1]
+      proto: tcp
+      ports: [80]
+      justification: Business application.
+    - id: FW-030
+      owner: security-team
+      priority: 180
+      action: deny
+      log: true
+      src: [USERS]
+      dst: [db1]
+      proto: tcp
+      ports: [5432]
+      justification: No direct database access from workstations (segmentation).
+    - id: FW-031
+      owner: security-team
+      priority: 180
+      action: deny
+      log: true
+      src: [DMZ]
+      dst: [SERVERS]
+      proto: tcp
+      ports: [5432]
+      justification: Limit lateral movement from an exposed zone.
+    - id: FW-040
+      owner: network-team
+      priority: 150
+      action: allow
+      src: [EXTERNAL]
+      dst: [web1]
+      proto: tcp
+      ports: [80, 443]
+      justification: Published web service.
+    - id: FW-041
+      owner: security-team
+      priority: 190
+      action: deny
+      log: true
+      src: [EXTERNAL]
+      dst: [SERVERS, ADMIN, USERS]
+      proto: any
+      justification: Protect internal zones from the outside.
+    - id: FW-050
+      owner: ops-team
+      priority: 150
+      action: allow
+      src: [ADMIN]
+      dst: [app1, db1, backup1, web1]
+      proto: tcp
+      ports: [22]
+      justification: Maintenance over SSH to an explicit target list.
+    - id: FW-060
+      owner: network-team
+      priority: 140
+      action: allow
+      src: [any]
+      dst: [dns1]
+      proto: udp
+      ports: [53]
+      justification: Name resolution.
+    - id: FW-061
+      owner: network-team
+      priority: 140
+      action: allow
+      src: [any]
+      dst: [dns1]
+      proto: tcp
+      ports: [53]
+      justification: Name resolution (large answers, zone checks).
+    # Temporary exception for scenario A07 only: lets failed SSH logins be
+    # observed. Disabled at rest; the scenario runner enables it with a TTL and
+    # removes it afterwards.
+    - id: FW-900
+      owner: security-team
+      priority: 170
+      action: allow
+      temporary: {max_ttl_s: 300, scenario: A07}
+      enabled: false
+      src: [ext1]
+      dst: [web1]
+      proto: tcp
+      ports: [22]
+      justification: A07 failed-login observation, auto-removed.
+
+  # Conformance probes: positive and negative tests for every rule. Executed
+  # after each deployment (phase 2) and as part of scenario N02.
+  probes:
+    - {rule: FW-010, src: u1, dst: web1, proto: tcp, port: 80, expect: allow}
+    - {rule: FW-010, src: u2, dst: web1, proto: tcp, port: 443, expect: allow}
+    - {rule: FW-020, src: u1, dst: app1, proto: icmp, expect: allow}
+    - {rule: FW-021, src: u1, dst: app1, proto: tcp, port: 80, expect: allow}
+    - {rule: FW-030, src: u1, dst: db1, proto: tcp, port: 5432, expect: deny}
+    - {rule: FW-031, src: web1, dst: db1, proto: tcp, port: 5432, expect: deny}
+    - {rule: FW-040, src: ext1, dst: web1, proto: tcp, port: 80, expect: allow}
+    - {rule: FW-041, src: ext1, dst: db1, proto: tcp, port: 5432, expect: deny}
+    - {rule: FW-041, src: ext1, dst: admin1, proto: icmp, expect: deny}
+    - {rule: FW-041, src: ext2, dst: u1, proto: icmp, expect: deny}
+    - {rule: FW-050, src: admin1, dst: backup1, proto: tcp, port: 22, expect: allow}
+    - {rule: FW-060, src: u3, dst: dns1, proto: udp, port: 53, expect: allow}
+    - {rule: FW-061, src: ext1, dst: dns1, proto: tcp, port: 53, expect: allow}
+    - {rule: FW-900, src: ext1, dst: web1, proto: tcp, port: 22, expect: deny}
+    - {rule: default, src: u1, dst: admin1, proto: tcp, port: 22, expect: deny}
+    - {rule: default, src: u2, dst: backup1, proto: tcp, port: 22, expect: deny}
+
+# Never targeted by a mitigation unless an operator overrides it explicitly.
+critical_targets:
+  hosts: [dns1, admin1, monitor1]
+  include_gateways: true       # every r1 sub-interface address
+  include_management: true     # VM1, VM2 and the controller endpoint
+
+mitigation:
+  default_timeout_s: 30
+  max_timeout_s: 60
+  pending_approval_ttl_s: 300  # undecided requests expire (PENDING_EXPIRED)
+  cooldown_s: 120              # one request per incident per window
+  actions:
+    ALERT_ONLY: {enabled: true}
+    BLOCK_ICMP_PAIR: {enabled: true}
+    BLOCK_TCP_SOURCE_TO_SERVICE: {enabled: true}
+    # Later phases: not presented as features until they are tested.
+    RATE_LIMIT: {enabled: false}
+    QUARANTINE_HOST: {enabled: false}

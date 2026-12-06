@@ -1,0 +1,64 @@
+#cloud-config
+# VM2 sdn-security: control plane (OS-Ken), Suricata, ML, SQLite, Streamlit SOC.
+hostname: ${hostname}
+timezone: Etc/UTC
+package_update: true
+package_upgrade: false
+
+write_files:
+  - path: /etc/sdn-sentinel/cloud.env
+    permissions: "0644"
+    content: |
+      SDN_ROLE=vm2
+      SDN_PLATFORM=aws
+      AWS_REGION=${region}
+      ARTIFACTS_BUCKET=${bucket}
+      VM1_MGMT_IP=${vm1_ip}
+      VM2_MGMT_IP=${vm2_ip}
+      OPENFLOW_LISTEN=${vm2_ip}:6653
+      SOC_BIND=127.0.0.1:8502
+      LAB_AGENT_URL=http://${vm1_ip}:${lab_agent_port}
+
+  - path: /etc/modules-load.d/sdn-sentinel.conf
+    content: |
+      vxlan
+      ip_gre
+
+  - path: /etc/sysctl.d/90-sdn-sentinel.conf
+    content: |
+      net.ipv4.ip_forward=0
+
+  - path: /usr/local/sbin/sdn-bootstrap.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      set -u
+      LOG=/var/log/sdn-bootstrap.log
+      export DEBIAN_FRONTEND=noninteractive
+      for i in $(seq 1 60); do apt-get update -q >>"$LOG" 2>&1 && break; echo "egress not ready ($i)" >>"$LOG"; sleep 10; done
+      echo "== bootstrap VM2 $(date -u +%FT%TZ)" >>"$LOG"
+      apt-get install -y "linux-modules-extra-$(uname -r)" >>"$LOG" 2>&1 || echo "WARN modules-extra" >>"$LOG"
+      for p in suricata suricata-update iproute2 tcpdump jq curl git chrony sqlite3 \
+               netcat-openbsd python3-venv python3-pip python3-dev build-essential; do
+        apt-get install -y "$p" >>"$LOG" 2>&1 || echo "WARN package $p" >>"$LOG"
+      done
+      snap install aws-cli --classic >>"$LOG" 2>&1 || echo "WARN aws-cli" >>"$LOG"
+      # Suricata is configured and started by scripts/start_vm2.sh (mirror interfaces),
+      # never twice on the same interfaces.
+      systemctl disable --now suricata >>"$LOG" 2>&1 || true
+      for m in vxlan ip_gre; do modprobe "$m" || echo "WARN module $m" >>"$LOG"; done
+      sysctl --system >/dev/null
+      systemctl enable --now chrony
+      grep -q sdn-network /etc/hosts || {
+        echo "${vm1_ip} sdn-network"  >>/etc/hosts
+        echo "${vm2_ip} sdn-security" >>/etc/hosts
+      }
+      # uv: fast Python manager, lets us pin an OS-Ken-compatible Python.
+      su - ubuntu -c "curl -LsSf https://astral.sh/uv/install.sh | sh" >>"$LOG" 2>&1 || echo "WARN uv" >>"$LOG"
+      install -d -o ubuntu -g ubuntu /home/ubuntu/enterprise-sdn-sentinel
+      install -d /var/lib/sdn-sentinel
+      date -u +%FT%TZ >/var/lib/sdn-sentinel/bootstrap.done
+      echo "== done" >>"$LOG"
+
+runcmd:
+  - [bash, /usr/local/sbin/sdn-bootstrap.sh]

@@ -1,0 +1,67 @@
+#cloud-config
+# VM1 sdn-network: data plane (Mininet, Open vSwitch, r1, lab services).
+hostname: ${hostname}
+timezone: Etc/UTC
+package_update: true
+package_upgrade: false
+
+write_files:
+  - path: /etc/sdn-sentinel/cloud.env
+    permissions: "0644"
+    content: |
+      SDN_ROLE=vm1
+      SDN_PLATFORM=aws
+      AWS_REGION=${region}
+      ARTIFACTS_BUCKET=${bucket}
+      VM1_MGMT_IP=${vm1_ip}
+      VM2_MGMT_IP=${vm2_ip}
+      CONTROLLER_URI=tcp:${vm2_ip}:6653
+      LAB_AGENT_PORT=${lab_agent_port}
+
+  - path: /etc/modules-load.d/sdn-sentinel.conf
+    content: |
+      openvswitch
+      8021q
+      vxlan
+      ip_gre
+      nf_conntrack
+
+  # The EC2 host NEVER routes lab traffic: only r1 (namespace) forwards.
+  - path: /etc/sysctl.d/90-sdn-sentinel.conf
+    content: |
+      net.ipv4.ip_forward=0
+      net.ipv6.conf.all.forwarding=0
+
+  - path: /usr/local/sbin/sdn-bootstrap.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Tolerant install: a missing package is logged, not fatal.
+      set -u
+      LOG=/var/log/sdn-bootstrap.log
+      export DEBIAN_FRONTEND=noninteractive
+      for i in $(seq 1 60); do apt-get update -q >>"$LOG" 2>&1 && break; echo "egress not ready ($i)" >>"$LOG"; sleep 10; done
+      echo "== bootstrap VM1 $(date -u +%FT%TZ)" >>"$LOG"
+      apt-get install -y "linux-modules-extra-$(uname -r)" >>"$LOG" 2>&1 || echo "WARN modules-extra" >>"$LOG"
+      for p in openvswitch-switch mininet iproute2 nftables tcpdump iperf3 nmap hping3 \
+               netcat-openbsd curl jq git chrony ethtool conntrack dnsmasq-base \
+               python3-venv python3-pip python3-dev build-essential openssh-server; do
+        apt-get install -y "$p" >>"$LOG" 2>&1 || echo "WARN package $p" >>"$LOG"
+      done
+      snap install aws-cli --classic >>"$LOG" 2>&1 || echo "WARN aws-cli" >>"$LOG"
+      for m in openvswitch 8021q vxlan ip_gre nf_conntrack; do
+        modprobe "$m" || echo "WARN module $m" >>"$LOG"
+      done
+      sysctl --system >/dev/null
+      systemctl enable --now openvswitch-switch chrony
+      grep -q sdn-security /etc/hosts || {
+        echo "${vm1_ip} sdn-network"  >>/etc/hosts
+        echo "${vm2_ip} sdn-security" >>/etc/hosts
+      }
+      install -d -o ubuntu -g ubuntu /home/ubuntu/enterprise-sdn-sentinel
+      install -d /var/lib/sdn-sentinel
+      date -u +%FT%TZ >/var/lib/sdn-sentinel/bootstrap.done
+      echo "== done" >>"$LOG"
+
+runcmd:
+  - [bash, /usr/local/sbin/sdn-bootstrap.sh]

@@ -1,0 +1,126 @@
+{
+  "collected_at": "2026-12-05T22:06:47Z",
+  "vm1": {
+    "hostname": "sdn-network",
+    "kernel": "7.0.0-1021-aws",
+    "ovs": "ovs-vsctl (Open vSwitch) 3.3.9",
+    "mininet": "2.3.0",
+    "suricata": "not installed",
+    "python": "Python 3.12.3",
+    "kernel_modules": [
+      "ip_gre",
+      "vxlan",
+      "openvswitch",
+      "8021q",
+      "nf_conntrack"
+    ],
+    "services": {
+      "sentinel-lab": "active",
+      "sentinel-controller": "inactive",
+      "sentinel-api": "inactive",
+      "oauth2-proxy": "inactive"
+    },
+    "release": "20261205T215900Z-nogit",
+    "time_reference": "A9FEA97B (169.254.169.123)"
+  },
+  "vm2": {
+    "hostname": "sdn-security",
+    "kernel": "7.0.0-1021-aws",
+    "ovs": "not installed",
+    "mininet": "not installed",
+    "suricata": "This is Suricata version 7.0.3 RELEASE",
+    "python": "Python 3.12.3",
+    "kernel_modules": [
+      "ip_gre",
+      "vxlan",
+      "8021q",
+      "nf_conntrack"
+    ],
+    "services": {
+      "sentinel-lab": "inactive",
+      "sentinel-controller": "active",
+      "sentinel-api": "active",
+      "oauth2-proxy": "active"
+    },
+    "release": "20261205T220425Z-nogit",
+    "time_reference": "A9FEA97B (169.254.169.123)"
+  },
+  "fabric": {
+    "switches": {
+      "s0": {
+        "dpid": "0000000000000001",
+        "connected": true,
+        "port_audit": {
+          "missing": [],
+          "unexpected": []
+        }
+      },
+      "s6": {
+        "dpid": "0000000000000002",
+        "connected": true,
+        "port_audit": {
+          "missing": [],
+          "unexpected": []
+        }
+      },
+      "s1": {
+        "dpid": "0000000000000011",
+        "connected": true,
+        "port_audit": {
+          "missing": [],
+          "unexpected": []
+        }
+      },
+      "s2": {
+        "dpid": "0000000000000012",
+        "connected": true,
+        "port_audit": {
+          "missing": [],
+          "unexpected": []
+        }
+      },
+      "s3": {
+        "dpid": "0000000000000013",
+        "connected": true,
+        "port_audit": {
+          "missing": [],
+          "unexpected": []
+        }
+      },
+      "s4": {
+        "dpid": "0000000000000014",
+        "connected": true,
+        "port_audit": {
+          "missing": [],
+          "unexpected": []
+        }
+      },
+      "s5": {
+        "dpid": "0000000000000015",
+        "connected": true,
+        "port_audit": {
+          "missing": [],
+          "unexpected": []
+        }
+      }
+    },
+    "links": {
+      "s0-s1": "up",
+      "s0-s2": "up",
+      "s0-s3": "up",
+      "s0-s4": "up",
+      "s0-s5": "up",
+      "s6-s1": "up",
+      "s6-s2": "up",
+      "s6-s3": "up",
+      "s6-s4": "up",
+      "s6-s5": "up",
+      "s0-s6": "disabled"
+    },
+    "path_t1_t2": [
+      "s1",
+      "s0",
+      "s5"
+    ]
+  }
+}

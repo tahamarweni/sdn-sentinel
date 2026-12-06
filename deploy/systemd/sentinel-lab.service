@@ -1,0 +1,23 @@
+[Unit]
+Description=SDN Sentinel lab fabric (Mininet + OVS) and lab agent
+After=network-online.target openvswitch-switch.service
+Wants=network-online.target
+Requires=openvswitch-switch.service
+
+[Service]
+Type=simple
+# Root is required: network namespaces, veth pairs and OVS bridges.
+User=root
+WorkingDirectory=/opt/sdn-sentinel/current
+Environment=SENTINEL_CONFIG_DIR=/opt/sdn-sentinel/current/config
+Environment=SENTINEL_AGENT_TOKEN_FILE=/etc/sdn-sentinel/lab-agent.token
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/opt/sdn-sentinel/current/.venv/bin/python -m sentinel.lab.daemon
+ExecStopPost=/usr/bin/mn -c
+KillMode=mixed
+TimeoutStopSec=30
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

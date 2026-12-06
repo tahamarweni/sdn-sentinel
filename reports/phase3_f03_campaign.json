@@ -1,0 +1,435 @@
+{
+ "id": "20261205-224033-f03-f5c3",
+ "scenario": {
+  "id": "F03",
+  "title": "Core restoration and bounded flapping",
+  "fault": {
+   "kind": "switch_flap",
+   "switch": "s0",
+   "cycles": 3
+  },
+  "preferred_core": "s0",
+  "backup_core": "s6",
+  "flaps": 3,
+  "expected_path_changes": 2
+ },
+ "repetitions_planned": 1,
+ "actor": "taha",
+ "created_at": "2026-12-05T22:40:33Z",
+ "finished_at": "2026-12-05T22:41:05Z",
+ "status": "completed",
+ "progress": {
+  "repetition": 1,
+  "phase": "completed"
+ },
+ "repetitions": [
+  {
+   "started_at": 1796510433.7354,
+   "ended_at": 1796510463.7407,
+   "metrics": {
+    "t0": 1796510436.7355,
+    "t_detect": 1796510436.762,
+    "t_reprogrammed": 1796510436.779,
+    "t_confirmed": 1796510436.78705,
+    "confirmed_switches": [
+     "s1",
+     "s2",
+     "s5"
+    ],
+    "t_restore": 1796510454.7355,
+    "t_recovery": 1796510457.802,
+    "detect_ms": 26.5,
+    "reprogram_ms": 17.0,
+    "confirm_ms": 25.0,
+    "failover_ms": 51.5,
+    "recovery_ms": 3066.5,
+    "detected_by": "PORT_DOWN",
+    "path_changes": [
+     {
+      "t": 1796510436.779,
+      "offset_s": 3.044,
+      "before": [
+       "s1",
+       "s0",
+       "s5"
+      ],
+      "after": [
+       "s1",
+       "s6",
+       "s5"
+      ],
+      "reason": "s1:1 down"
+     },
+     {
+      "t": 1796510457.802,
+      "offset_s": 24.067,
+      "before": [
+       "s1",
+       "s6",
+       "s5"
+      ],
+      "after": [
+       "s1",
+       "s0",
+       "s5"
+      ],
+      "reason": "hold-down elapsed"
+     }
+    ]
+   },
+   "probes": {
+    "core": {
+     "sent": 2726,
+     "received": 2722,
+     "lost": 4,
+     "loss_pct": 0.147,
+     "max_outage_ms": 44.3,
+     "outage_start": 1796510436.7413914,
+     "outage_end": 1796510436.7857,
+     "rtt_p50_ms": 0.039,
+     "rtt_p99_ms": 0.063,
+     "route": "t1 -> t2",
+     "interval_ms": 10
+    },
+    "routed": {
+     "sent": 2725,
+     "received": 2721,
+     "lost": 4,
+     "loss_pct": 0.147,
+     "max_outage_ms": 44.0,
+     "outage_start": 1796510436.7466898,
+     "outage_end": 1796510436.7907,
+     "rtt_p50_ms": 0.061,
+     "rtt_p99_ms": 0.087,
+     "route": "u1 -> app1",
+     "interval_ms": 10
+    }
+   },
+   "snapshots": [
+    {
+     "label": "before",
+     "offset_s": 2.0,
+     "links_down": [],
+     "switches_down": [],
+     "path_t1_t2": [
+      "s1",
+      "s0",
+      "s5"
+     ],
+     "checked": 133,
+     "loops": 0,
+     "blackholes": 0,
+     "rules": 133,
+     "problems": []
+    },
+    {
+     "label": "during-1",
+     "offset_s": 7.0,
+     "links_down": [],
+     "switches_down": [
+      "s0"
+     ],
+     "path_t1_t2": [
+      "s1",
+      "s6",
+      "s5"
+     ],
+     "checked": 114,
+     "loops": 0,
+     "blackholes": 0,
+     "rules": 114,
+     "problems": []
+    },
+    {
+     "label": "during-2",
+     "offset_s": 13.5,
+     "links_down": [],
+     "switches_down": [
+      "s0"
+     ],
+     "path_t1_t2": [
+      "s1",
+      "s6",
+      "s5"
+     ],
+     "checked": 114,
+     "loops": 0,
+     "blackholes": 0,
+     "rules": 114,
+     "problems": []
+    },
+    {
+     "label": "during-3",
+     "offset_s": 20.0,
+     "links_down": [],
+     "switches_down": [
+      "s0"
+     ],
+     "path_t1_t2": [
+      "s1",
+      "s6",
+      "s5"
+     ],
+     "checked": 114,
+     "loops": 0,
+     "blackholes": 0,
+     "rules": 114,
+     "problems": []
+    },
+    {
+     "label": "after",
+     "offset_s": 28.0,
+     "links_down": [],
+     "switches_down": [],
+     "path_t1_t2": [
+      "s1",
+      "s0",
+      "s5"
+     ],
+     "checked": 133,
+     "loops": 0,
+     "blackholes": 0,
+     "rules": 133,
+     "problems": []
+    }
+   ],
+   "steps": [
+    {
+     "at_s": 2.0,
+     "kind": "snapshot",
+     "target": "before",
+     "state": null,
+     "ts": 1796510435.7357,
+     "ok": true,
+     "applied_ts": 1796510435.8071
+    },
+    {
+     "at_s": 3.0,
+     "kind": "switch",
+     "target": "s0",
+     "state": "down",
+     "ts": 1796510436.7355,
+     "ok": true,
+     "applied_ts": 1796510436.7587
+    },
+    {
+     "at_s": 7.0,
+     "kind": "snapshot",
+     "target": "during-1",
+     "state": null,
+     "ts": 1796510440.7355,
+     "ok": true,
+     "applied_ts": 1796510440.81
+    },
+    {
+     "at_s": 8.0,
+     "kind": "switch",
+     "target": "s0",
+     "state": "up",
+     "ts": 1796510441.7355,
+     "ok": true,
+     "applied_ts": 1796510441.7668
+    },
+    {
+     "at_s": 9.5,
+     "kind": "switch",
+     "target": "s0",
+     "state": "down",
+     "ts": 1796510443.2356,
+     "ok": true,
+     "applied_ts": 1796510443.2623
+    },
+    {
+     "at_s": 13.5,
+     "kind": "snapshot",
+     "target": "during-2",
+     "state": null,
+     "ts": 1796510447.2355,
+     "ok": true,
+     "applied_ts": 1796510447.3046
+    },
+    {
+     "at_s": 14.5,
+     "kind": "switch",
+     "target": "s0",
+     "state": "up",
+     "ts": 1796510448.2355,
+     "ok": true,
+     "applied_ts": 1796510448.2652
+    },
+    {
+     "at_s": 16.0,
+     "kind": "switch",
+     "target": "s0",
+     "state": "down",
+     "ts": 1796510449.7355,
+     "ok": true,
+     "applied_ts": 1796510449.7573
+    },
+    {
+     "at_s": 20.0,
+     "kind": "snapshot",
+     "target": "during-3",
+     "state": null,
+     "ts": 1796510453.7355,
+     "ok": true,
+     "applied_ts": 1796510453.809
+    },
+    {
+     "at_s": 21.0,
+     "kind": "switch",
+     "target": "s0",
+     "state": "up",
+     "ts": 1796510454.7355,
+     "ok": true,
+     "applied_ts": 1796510454.7628
+    },
+    {
+     "at_s": 28.0,
+     "kind": "snapshot",
+     "target": "after",
+     "state": null,
+     "ts": 1796510461.7356,
+     "ok": true,
+     "applied_ts": 1796510461.8043
+    }
+   ],
+   "rollback": [],
+   "checks": [
+    {
+     "name": "steps applied",
+     "ok": true,
+     "detail": "11 steps"
+    },
+    {
+     "name": "failure detected",
+     "ok": true,
+     "detail": "PORT_DOWN after 26.5 ms"
+    },
+    {
+     "name": "rules confirmed by barrier",
+     "ok": true,
+     "detail": "25.0 ms after detection"
+    },
+    {
+     "name": "no forwarding loop",
+     "ok": true,
+     "detail": "before: 0 loops / 133 paths, during-1: 0 loops / 114 paths, during-2: 0 loops / 114 paths, during-3: 0 loops / 114 paths, after: 0 loops / 133 paths"
+    },
+    {
+     "name": "no black hole",
+     "ok": true,
+     "detail": "before: 0, during-1: 0, during-2: 0, during-3: 0, after: 0"
+    },
+    {
+     "name": "traffic rerouted via s6",
+     "ok": true,
+     "detail": "during-1: s1 > s6 > s5; during-2: s1 > s6 > s5; during-3: s1 > s6 > s5"
+    },
+    {
+     "name": "traffic back on s0",
+     "ok": true,
+     "detail": "s1 > s0 > s5"
+    },
+    {
+     "name": "hysteresis (path changes)",
+     "ok": true,
+     "detail": "2 changes for 3 flaps (expected 2)"
+    },
+    {
+     "name": "probe core outage",
+     "ok": true,
+     "detail": "4/2726 lost, longest outage 44.3 ms"
+    },
+    {
+     "name": "probe routed outage",
+     "ok": true,
+     "detail": "4/2725 lost, longest outage 44.0 ms"
+    },
+    {
+     "name": "rollback to nominal",
+     "ok": true,
+     "detail": "nothing left to restore"
+    }
+   ],
+   "verdict": "PASS",
+   "error": null,
+   "index": 1
+  }
+ ],
+ "aggregate": {
+  "detect_ms": {
+   "n": 1,
+   "min": 26.5,
+   "mean": 26.5,
+   "max": 26.5,
+   "stdev": 0.0
+  },
+  "reprogram_ms": {
+   "n": 1,
+   "min": 17.0,
+   "mean": 17.0,
+   "max": 17.0,
+   "stdev": 0.0
+  },
+  "confirm_ms": {
+   "n": 1,
+   "min": 25.0,
+   "mean": 25.0,
+   "max": 25.0,
+   "stdev": 0.0
+  },
+  "failover_ms": {
+   "n": 1,
+   "min": 51.5,
+   "mean": 51.5,
+   "max": 51.5,
+   "stdev": 0.0
+  },
+  "recovery_ms": {
+   "n": 1,
+   "min": 3066.5,
+   "mean": 3066.5,
+   "max": 3066.5,
+   "stdev": 0.0
+  },
+  "probes": {
+   "core": {
+    "lost": {
+     "n": 1,
+     "min": 4,
+     "mean": 4.0,
+     "max": 4,
+     "stdev": 0.0
+    },
+    "max_outage_ms": {
+     "n": 1,
+     "min": 44.3,
+     "mean": 44.3,
+     "max": 44.3,
+     "stdev": 0.0
+    }
+   },
+   "routed": {
+    "lost": {
+     "n": 1,
+     "min": 4,
+     "mean": 4.0,
+     "max": 4,
+     "stdev": 0.0
+    },
+    "max_outage_ms": {
+     "n": 1,
+     "min": 44.0,
+     "mean": 44.0,
+     "max": 44.0,
+     "stdev": 0.0
+    }
+   }
+  },
+  "passed": 1,
+  "repetitions": 1
+ },
+ "verdict": "PASS",
+ "error": null
+}

@@ -1,0 +1,1138 @@
+{
+  "phase": 6,
+  "criterion": "AC6: approve creates exactly one validated action; reject creates none; the rule is verified then removed; every incident is traceable",
+  "generated_at": 1796521503.8082097,
+  "a03": {
+    "incident": {
+      "incident_id": "INC-20261206-8c42ab",
+      "corr_key": "ICMP_FLOOD|10.10.10.12|SERVERS",
+      "classification": "ICMP_FLOOD",
+      "src_ip": "10.10.10.12",
+      "src_host": "u2",
+      "target_zone": "SERVERS",
+      "targets": [
+        "10.10.20.10"
+      ],
+      "detectors": [
+        "detector:threshold",
+        "detector:ml"
+      ],
+      "severity": "medium",
+      "state": "EXPIRED",
+      "opened_at": 1796521391.036511,
+      "last_alert_at": 1796521451.0368483,
+      "closed_at": null,
+      "alert_count": 6,
+      "escalated": false,
+      "scenario_id": "A03",
+      "test_run_id": "1cdf0a5d-37a4-47db-844c-58debe5a6ab7",
+      "is_synthetic": true,
+      "proposed_action": "BLOCK_ICMP_PAIR",
+      "proposal_reason": "exact drop of ICMP u2 -> app1 at s1 port 12",
+      "resolution": null,
+      "evidence": {
+        "dst_port": null,
+        "first_alert": "4546b4b6-86d1-4577-8806-d021b90861e9",
+        "first_signature": "Threshold icmp_flood: icmp_req_rate_5 168.8",
+        "switch": "s0"
+      }
+    },
+    "timeline": [
+      {
+        "id": 282,
+        "incident_id": "INC-20261206-8c42ab",
+        "ts": 1796521391.036511,
+        "kind": "DETECTED",
+        "actor": "detector:threshold",
+        "detail": {
+          "confidence": null,
+          "event_id": "4546b4b6-86d1-4577-8806-d021b90861e9",
+          "signature": "Threshold icmp_flood: icmp_req_rate_5 168.8"
+        }
+      },
+      {
+        "id": 285,
+        "incident_id": "INC-20261206-8c42ab",
+        "ts": 1796521391.036699,
+        "kind": "CORRELATED",
+        "actor": "detector:ml",
+        "detail": {
+          "event_id": "00a4fb24-8f98-4387-9778-00bcbcedf4ef",
+          "note": "new detector fused into the incident",
+          "signature": "Model rf-20261206T010159Z: ICMP_FLOOD (p=0.87)"
+        }
+      },
+      {
+        "id": 283,
+        "incident_id": "INC-20261206-8c42ab",
+        "ts": 1796521391.6432984,
+        "kind": "TRIAGED",
+        "actor": "correlator",
+        "detail": {
+          "proposed_action": "BLOCK_ICMP_PAIR",
+          "reason": "exact drop of ICMP u2 -> app1 at s1 port 12"
+        }
+      },
+      {
+        "id": 284,
+        "incident_id": "INC-20261206-8c42ab",
+        "ts": 1796521391.6432984,
+        "kind": "PENDING_APPROVAL",
+        "actor": "correlator",
+        "detail": {
+          "action_type": "BLOCK_ICMP_PAIR",
+          "duration_s": 30,
+          "expires_if_undecided_at": 1796521691.6432984,
+          "request_id": "3ba1e80b-2879-496f-8046-9249c41e4fae"
+        }
+      },
+      {
+        "id": 286,
+        "incident_id": "INC-20261206-8c42ab",
+        "ts": 1796521393.845896,
+        "kind": "APPROVED",
+        "actor": "operator",
+        "detail": {
+          "duration_s": 20,
+          "note": "E2E A03",
+          "request_id": "3ba1e80b-2879-496f-8046-9249c41e4fae",
+          "role": "operator"
+        }
+      },
+      {
+        "id": 287,
+        "incident_id": "INC-20261206-8c42ab",
+        "ts": 1796521394.0294778,
+        "kind": "APPLYING",
+        "actor": "controller",
+        "detail": {
+          "cookie": "0x400000000000001b",
+          "priority": 210,
+          "request_id": "3ba1e80b-2879-496f-8046-9249c41e4fae",
+          "switch": "s1"
+        }
+      },
+      {
+        "id": 288,
+        "incident_id": "INC-20261206-8c42ab",
+        "ts": 1796521395.03114,
+        "kind": "VERIFIED_ACTIVE",
+        "actor": "controller",
+        "detail": {
+          "flow": {
+            "bytes_dropped": 2400,
+            "cookie": "0x400000000000001b",
+            "duration_s": 0.5,
+            "hard_timeout": 20,
+            "instructions": 0,
+            "match": {
+              "eth_type": "2048",
+              "in_port": "12",
+              "ip_proto": "1",
+              "ipv4_dst": "10.10.20.10",
+              "ipv4_src": "10.10.10.12"
+            },
+            "packets_dropped": 48,
+            "priority": 210,
+            "table_id": 0
+          },
+          "request_id": "3ba1e80b-2879-496f-8046-9249c41e4fae",
+          "verify_latency_s": 0.503
+        }
+      },
+      {
+        "id": 289,
+        "incident_id": "INC-20261206-8c42ab",
+        "ts": 1796521415.0480947,
+        "kind": "EXPIRED",
+        "actor": "controller",
+        "detail": {
+          "absence_verified_at": 1796521414.548109,
+          "packets_dropped": 4052,
+          "removed_reason": "HARD_TIMEOUT",
+          "request_id": "3ba1e80b-2879-496f-8046-9249c41e4fae"
+        }
+      }
+    ],
+    "alerts": [
+      {
+        "event_id": "4546b4b6-86d1-4577-8806-d021b90861e9",
+        "ts": 1796521391.036511,
+        "source": "detector",
+        "classification": "ICMP_FLOOD",
+        "severity": "medium",
+        "signature": "Threshold icmp_flood: icmp_req_rate_5 168.8",
+        "src_ip": "10.10.10.12",
+        "dst_ip": "10.10.20.10",
+        "dst_port": null,
+        "protocol": null,
+        "confidence": null,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "1cdf0a5d-37a4-47db-844c-58debe5a6ab7",
+        "evidence": {
+          "window_end": 1796521390,
+          "detector": "threshold:icmp_flood",
+          "sensors": [
+            "mir-s0"
+          ],
+          "features": {
+            "pps_5": 168.8,
+            "bps_5": 48614.4,
+            "mean_size_5": 36.0,
+            "pps_std_5": 62.4,
+            "tcp_share_5": 0.0,
+            "udp_share_5": 0.0,
+            "icmp_share_5": 1.0,
+            "syn_rate_5": 0.0,
+            "syn_ports_5": 0.0,
+            "synack_ratio_5": 1.0,
+            "rst_in_ratio_5": 0.0,
+            "rst_out_ratio_5": 0.0,
+            "payload_ratio_5": 1.0,
+            "icmp_req_rate_5": 168.8,
+            "icmp_reply_ratio_5": 1.0,
+            "udp_pps_5": 0.0,
+            "udp_bps_5": 0.0,
+            "n_dsts_5": 1.0,
+            "denied_5": 0.0,
+            "denied_dsts_5": 0.0,
+            "ssh_syn_5": 0.0,
+            "dst_syn_rate_5": 0.0,
+            "dst_syn_sources_5": 0.0,
+            "pps_30": 28.1333,
+            "syn_rate_30": 0.0,
+            "syn_ports_30": 0.0,
+            "synack_ratio_30": 1.0,
+            "n_dsts_30": 1.0,
+            "denied_30": 0.0,
+            "denied_dsts_30": 0.0,
+            "ssh_syn_30": 0.0,
+            "icmp_req_rate_30": 28.1333,
+            "udp_pps_30": 0.0,
+            "syn_120": 0.0,
+            "syn_ports_120": 0.0,
+            "n_dsts_120": 1.0,
+            "denied_dsts_120": 0.0
+          },
+          "thresholds": {
+            "icmp_req_rate_5": {
+              "observed": 168.8,
+              "gte": 50.0,
+              "lte": null
+            }
+          },
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": null
+            }
+          ],
+          "src_host": "u2",
+          "dst_host": "app1"
+        }
+      },
+      {
+        "event_id": "00a4fb24-8f98-4387-9778-00bcbcedf4ef",
+        "ts": 1796521391.036699,
+        "source": "detector",
+        "classification": "ICMP_FLOOD",
+        "severity": "medium",
+        "signature": "Model rf-20261206T010159Z: ICMP_FLOOD (p=0.87)",
+        "src_ip": "10.10.10.12",
+        "dst_ip": "10.10.20.10",
+        "dst_port": null,
+        "protocol": null,
+        "confidence": 0.87,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "1cdf0a5d-37a4-47db-844c-58debe5a6ab7",
+        "evidence": {
+          "window_end": 1796521390,
+          "detector": "ml:rf-20261206T010159Z",
+          "sensors": [
+            "mir-s0"
+          ],
+          "features": {
+            "pps_5": 168.8,
+            "bps_5": 48614.4,
+            "mean_size_5": 36.0,
+            "pps_std_5": 62.4,
+            "tcp_share_5": 0.0,
+            "udp_share_5": 0.0,
+            "icmp_share_5": 1.0,
+            "syn_rate_5": 0.0,
+            "syn_ports_5": 0.0,
+            "synack_ratio_5": 1.0,
+            "rst_in_ratio_5": 0.0,
+            "rst_out_ratio_5": 0.0,
+            "payload_ratio_5": 1.0,
+            "icmp_req_rate_5": 168.8,
+            "icmp_reply_ratio_5": 1.0,
+            "udp_pps_5": 0.0,
+            "udp_bps_5": 0.0,
+            "n_dsts_5": 1.0,
+            "denied_5": 0.0,
+            "denied_dsts_5": 0.0,
+            "ssh_syn_5": 0.0,
+            "dst_syn_rate_5": 0.0,
+            "dst_syn_sources_5": 0.0,
+            "pps_30": 28.1333,
+            "syn_rate_30": 0.0,
+            "syn_ports_30": 0.0,
+            "synack_ratio_30": 1.0,
+            "n_dsts_30": 1.0,
+            "denied_30": 0.0,
+            "denied_dsts_30": 0.0,
+            "ssh_syn_30": 0.0,
+            "icmp_req_rate_30": 28.1333,
+            "udp_pps_30": 0.0,
+            "syn_120": 0.0,
+            "syn_ports_120": 0.0,
+            "n_dsts_120": 1.0,
+            "denied_dsts_120": 0.0
+          },
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": null
+            }
+          ],
+          "src_host": "u2",
+          "dst_host": "app1"
+        }
+      },
+      {
+        "event_id": "eabc0aae-9425-4ddb-b040-1bccce907ac4",
+        "ts": 1796521421.035933,
+        "source": "detector",
+        "classification": "ICMP_FLOOD",
+        "severity": "medium",
+        "signature": "Threshold icmp_flood: icmp_req_rate_5 200.0",
+        "src_ip": "10.10.10.12",
+        "dst_ip": "10.10.20.10",
+        "dst_port": null,
+        "protocol": null,
+        "confidence": null,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "1cdf0a5d-37a4-47db-844c-58debe5a6ab7",
+        "evidence": {
+          "window_end": 1796521420,
+          "detector": "threshold:icmp_flood",
+          "sensors": [
+            "mir-s0"
+          ],
+          "features": {
+            "pps_5": 200.0,
+            "bps_5": 57600.0,
+            "mean_size_5": 36.0,
+            "pps_std_5": 0.0,
+            "tcp_share_5": 0.0,
+            "udp_share_5": 0.0,
+            "icmp_share_5": 1.0,
+            "syn_rate_5": 0.0,
+            "syn_ports_5": 0.0,
+            "synack_ratio_5": 1.0,
+            "rst_in_ratio_5": 0.0,
+            "rst_out_ratio_5": 0.0,
+            "payload_ratio_5": 1.0,
+            "icmp_req_rate_5": 200.0,
+            "icmp_reply_ratio_5": 1.0,
+            "udp_pps_5": 0.0,
+            "udp_bps_5": 0.0,
+            "n_dsts_5": 1.0,
+            "denied_5": 0.0,
+            "denied_dsts_5": 0.0,
+            "ssh_syn_5": 0.0,
+            "dst_syn_rate_5": 0.0,
+            "dst_syn_sources_5": 0.0,
+            "pps_30": 66.4667,
+            "syn_rate_30": 0.0,
+            "syn_ports_30": 0.0,
+            "synack_ratio_30": 1.0,
+            "n_dsts_30": 1.0,
+            "denied_30": 0.0,
+            "denied_dsts_30": 0.0,
+            "ssh_syn_30": 0.0,
+            "icmp_req_rate_30": 66.4667,
+            "udp_pps_30": 0.0,
+            "syn_120": 0.0,
+            "syn_ports_120": 0.0,
+            "n_dsts_120": 1.0,
+            "denied_dsts_120": 0.0
+          },
+          "thresholds": {
+            "icmp_req_rate_5": {
+              "observed": 200.0,
+              "gte": 50.0,
+              "lte": null
+            }
+          },
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": null
+            }
+          ],
+          "src_host": "u2",
+          "dst_host": "app1"
+        }
+      },
+      {
+        "event_id": "2e4ed517-c2d7-4aa4-b34a-cc18c2f2ee75",
+        "ts": 1796521421.0360658,
+        "source": "detector",
+        "classification": "ICMP_FLOOD",
+        "severity": "medium",
+        "signature": "Model rf-20261206T010159Z: ICMP_FLOOD (p=0.9)",
+        "src_ip": "10.10.10.12",
+        "dst_ip": "10.10.20.10",
+        "dst_port": null,
+        "protocol": null,
+        "confidence": 0.9,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "1cdf0a5d-37a4-47db-844c-58debe5a6ab7",
+        "evidence": {
+          "window_end": 1796521420,
+          "detector": "ml:rf-20261206T010159Z",
+          "sensors": [
+            "mir-s0"
+          ],
+          "features": {
+            "pps_5": 200.0,
+            "bps_5": 57600.0,
+            "mean_size_5": 36.0,
+            "pps_std_5": 0.0,
+            "tcp_share_5": 0.0,
+            "udp_share_5": 0.0,
+            "icmp_share_5": 1.0,
+            "syn_rate_5": 0.0,
+            "syn_ports_5": 0.0,
+            "synack_ratio_5": 1.0,
+            "rst_in_ratio_5": 0.0,
+            "rst_out_ratio_5": 0.0,
+            "payload_ratio_5": 1.0,
+            "icmp_req_rate_5": 200.0,
+            "icmp_reply_ratio_5": 1.0,
+            "udp_pps_5": 0.0,
+            "udp_bps_5": 0.0,
+            "n_dsts_5": 1.0,
+            "denied_5": 0.0,
+            "denied_dsts_5": 0.0,
+            "ssh_syn_5": 0.0,
+            "dst_syn_rate_5": 0.0,
+            "dst_syn_sources_5": 0.0,
+            "pps_30": 66.4667,
+            "syn_rate_30": 0.0,
+            "syn_ports_30": 0.0,
+            "synack_ratio_30": 1.0,
+            "n_dsts_30": 1.0,
+            "denied_30": 0.0,
+            "denied_dsts_30": 0.0,
+            "ssh_syn_30": 0.0,
+            "icmp_req_rate_30": 66.4667,
+            "udp_pps_30": 0.0,
+            "syn_120": 0.0,
+            "syn_ports_120": 0.0,
+            "n_dsts_120": 1.0,
+            "denied_dsts_120": 0.0
+          },
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": null
+            }
+          ],
+          "src_host": "u2",
+          "dst_host": "app1"
+        }
+      },
+      {
+        "event_id": "6b1a24ca-40a2-4182-8599-48303598dcc0",
+        "ts": 1796521451.0367293,
+        "source": "detector",
+        "classification": "ICMP_FLOOD",
+        "severity": "medium",
+        "signature": "Threshold icmp_flood: icmp_req_rate_5 200.0",
+        "src_ip": "10.10.10.12",
+        "dst_ip": "10.10.20.10",
+        "dst_port": null,
+        "protocol": null,
+        "confidence": null,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "1cdf0a5d-37a4-47db-844c-58debe5a6ab7",
+        "evidence": {
+          "window_end": 1796521450,
+          "detector": "threshold:icmp_flood",
+          "sensors": [
+            "mir-s0"
+          ],
+          "features": {
+            "pps_5": 200.0,
+            "bps_5": 57600.0,
+            "mean_size_5": 36.0,
+            "pps_std_5": 0.0,
+            "tcp_share_5": 0.0,
+            "udp_share_5": 0.0,
+            "icmp_share_5": 1.0,
+            "syn_rate_5": 0.0,
+            "syn_ports_5": 0.0,
+            "synack_ratio_5": 1.0,
+            "rst_in_ratio_5": 0.0,
+            "rst_out_ratio_5": 0.0,
+            "payload_ratio_5": 1.0,
+            "icmp_req_rate_5": 200.0,
+            "icmp_reply_ratio_5": 1.0,
+            "udp_pps_5": 0.0,
+            "udp_bps_5": 0.0,
+            "n_dsts_5": 1.0,
+            "denied_5": 0.0,
+            "denied_dsts_5": 0.0,
+            "ssh_syn_5": 0.0,
+            "dst_syn_rate_5": 0.0,
+            "dst_syn_sources_5": 0.0,
+            "pps_30": 200.0,
+            "syn_rate_30": 0.0,
+            "syn_ports_30": 0.0,
+            "synack_ratio_30": 1.0,
+            "n_dsts_30": 1.0,
+            "denied_30": 0.0,
+            "denied_dsts_30": 0.0,
+            "ssh_syn_30": 0.0,
+            "icmp_req_rate_30": 200.0,
+            "udp_pps_30": 0.0,
+            "syn_120": 0.0,
+            "syn_ports_120": 0.0,
+            "n_dsts_120": 1.0,
+            "denied_dsts_120": 0.0
+          },
+          "thresholds": {
+            "icmp_req_rate_5": {
+              "observed": 200.0,
+              "gte": 50.0,
+              "lte": null
+            }
+          },
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": null
+            }
+          ],
+          "src_host": "u2",
+          "dst_host": "app1"
+        }
+      },
+      {
+        "event_id": "1dfeeece-3188-41b8-ae89-b75b750646be",
+        "ts": 1796521451.0368483,
+        "source": "detector",
+        "classification": "ICMP_FLOOD",
+        "severity": "medium",
+        "signature": "Model rf-20261206T010159Z: ICMP_FLOOD (p=0.91)",
+        "src_ip": "10.10.10.12",
+        "dst_ip": "10.10.20.10",
+        "dst_port": null,
+        "protocol": null,
+        "confidence": 0.91,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "1cdf0a5d-37a4-47db-844c-58debe5a6ab7",
+        "evidence": {
+          "window_end": 1796521450,
+          "detector": "ml:rf-20261206T010159Z",
+          "sensors": [
+            "mir-s0"
+          ],
+          "features": {
+            "pps_5": 200.0,
+            "bps_5": 57600.0,
+            "mean_size_5": 36.0,
+            "pps_std_5": 0.0,
+            "tcp_share_5": 0.0,
+            "udp_share_5": 0.0,
+            "icmp_share_5": 1.0,
+            "syn_rate_5": 0.0,
+            "syn_ports_5": 0.0,
+            "synack_ratio_5": 1.0,
+            "rst_in_ratio_5": 0.0,
+            "rst_out_ratio_5": 0.0,
+            "payload_ratio_5": 1.0,
+            "icmp_req_rate_5": 200.0,
+            "icmp_reply_ratio_5": 1.0,
+            "udp_pps_5": 0.0,
+            "udp_bps_5": 0.0,
+            "n_dsts_5": 1.0,
+            "denied_5": 0.0,
+            "denied_dsts_5": 0.0,
+            "ssh_syn_5": 0.0,
+            "dst_syn_rate_5": 0.0,
+            "dst_syn_sources_5": 0.0,
+            "pps_30": 200.0,
+            "syn_rate_30": 0.0,
+            "syn_ports_30": 0.0,
+            "synack_ratio_30": 1.0,
+            "n_dsts_30": 1.0,
+            "denied_30": 0.0,
+            "denied_dsts_30": 0.0,
+            "ssh_syn_30": 0.0,
+            "icmp_req_rate_30": 200.0,
+            "udp_pps_30": 0.0,
+            "syn_120": 0.0,
+            "syn_ports_120": 0.0,
+            "n_dsts_120": 1.0,
+            "denied_dsts_120": 0.0
+          },
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": null
+            }
+          ],
+          "src_host": "u2",
+          "dst_host": "app1"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "seq": 27,
+        "request_id": "3ba1e80b-2879-496f-8046-9249c41e4fae",
+        "incident_id": "INC-20261206-8c42ab",
+        "action_type": "BLOCK_ICMP_PAIR",
+        "status": "EXPIRED",
+        "scope": {
+          "src_ip": "10.10.10.12",
+          "dst_ip": "10.10.20.10",
+          "proto": "icmp",
+          "dst_port": null,
+          "src_host": "u2",
+          "dst_host": "app1",
+          "switch": "s1",
+          "in_port": 12
+        },
+        "target_dpid": "0000000000000011",
+        "duration_s": 20,
+        "reason": "exact drop of ICMP u2 -> app1 at s1 port 12",
+        "origin": "correlation:ICMP_FLOOD",
+        "requested_by": "correlator",
+        "created_at": 1796521391.6432984,
+        "decided_by": "operator",
+        "decided_at": 1796521393.845102,
+        "decision_note": "E2E A03",
+        "applying_at": 1796521394.0292232,
+        "verified_at": 1796521394.5319068,
+        "expires_at": 1796521414.0292232,
+        "ended_at": 1796521414.548109,
+        "cookie": "0x400000000000001b",
+        "priority": 210,
+        "rollback_token": "d523db2ae2e36d9a",
+        "policy_version": "sha256:0b2fcea64f7fe3fd",
+        "attempts": 1,
+        "error": null,
+        "evidence": {
+          "absence": {
+            "at": 1796521414.548109,
+            "method": "OFPFlowStatsRequest filtered on the action cookie returned no flow"
+          },
+          "forced_delete": false,
+          "last_stats": {
+            "at": 1796521414.0479014,
+            "flow": {
+              "bytes_dropped": 197600,
+              "cookie": "0x400000000000001b",
+              "duration_s": 20.017,
+              "hard_timeout": 20,
+              "instructions": 0,
+              "match": {
+                "eth_type": "2048",
+                "in_port": "12",
+                "ip_proto": "1",
+                "ipv4_dst": "10.10.20.10",
+                "ipv4_src": "10.10.10.12"
+              },
+              "packets_dropped": 3952,
+              "priority": 210,
+              "table_id": 0
+            }
+          },
+          "packets_dropped": 4052,
+          "removed": {
+            "at": 1796521414.0633848,
+            "bytes_dropped": 202600,
+            "duration_s": 20.031,
+            "packets_dropped": 4052,
+            "reason": "HARD_TIMEOUT"
+          },
+          "verify": {
+            "at": 1796521394.5319068,
+            "dpid": "0000000000000011",
+            "flow": {
+              "bytes_dropped": 2400,
+              "cookie": "0x400000000000001b",
+              "duration_s": 0.5,
+              "hard_timeout": 20,
+              "instructions": 0,
+              "match": {
+                "eth_type": "2048",
+                "in_port": "12",
+                "ip_proto": "1",
+                "ipv4_dst": "10.10.20.10",
+                "ipv4_src": "10.10.10.12"
+              },
+              "packets_dropped": 48,
+              "priority": 210,
+              "table_id": 0
+            },
+            "latency_s": 0.503,
+            "method": "OFPFlowStatsRequest filtered on the action cookie",
+            "switch": "s1"
+          }
+        }
+      }
+    ],
+    "measures": {
+      "test_run_id": "1cdf0a5d-37a4-47db-844c-58debe5a6ab7",
+      "scenario_id": "A03",
+      "run_status": "done",
+      "time_to_detect_s": 5.38,
+      "time_to_verified_block_s": 3.5,
+      "decision_to_verified_s": 0.687,
+      "icmp_before_block": {
+        "seconds": 9,
+        "sent": 1644,
+        "replies": 1644,
+        "loss": 0.0
+      },
+      "icmp_during_block": {
+        "seconds": 17,
+        "sent": 3400,
+        "replies": 0,
+        "loss": 1.0
+      },
+      "icmp_after_removal": {
+        "seconds": 50,
+        "sent": 9956,
+        "replies": 9956,
+        "loss": 0.0
+      }
+    }
+  },
+  "a04_reject": {
+    "incident": {
+      "incident_id": "INC-20261206-00cd8a",
+      "corr_key": "SYN_ANOMALY|172.16.50.10|DMZ",
+      "classification": "SYN_ANOMALY",
+      "src_ip": "172.16.50.10",
+      "src_host": "ext1",
+      "target_zone": "DMZ",
+      "targets": [
+        "10.10.30.10"
+      ],
+      "detectors": [
+        "suricata",
+        "detector:threshold",
+        "detector:ml"
+      ],
+      "severity": "medium",
+      "state": "REJECTED",
+      "opened_at": 1796521475.865797,
+      "last_alert_at": 1796521481.0813613,
+      "closed_at": null,
+      "alert_count": 3,
+      "escalated": false,
+      "scenario_id": "A04",
+      "test_run_id": "c106b38e-e38f-4cb6-9622-3a0375db3ab0",
+      "is_synthetic": true,
+      "proposed_action": "BLOCK_TCP_SOURCE_TO_SERVICE",
+      "proposal_reason": "exact drop of TCP ext1 -> web1:80 at s5 port 11",
+      "resolution": null,
+      "evidence": {
+        "dst_port": 80,
+        "first_alert": "9add50ba-2e2e-474e-9744-3add6a47ebb3",
+        "first_signature": "SENTINEL DOS abnormal SYN rate to a web service from one source",
+        "switch": "s0"
+      }
+    },
+    "timeline": [
+      {
+        "id": 290,
+        "incident_id": "INC-20261206-00cd8a",
+        "ts": 1796521475.865797,
+        "kind": "DETECTED",
+        "actor": "suricata",
+        "detail": {
+          "confidence": null,
+          "event_id": "9add50ba-2e2e-474e-9744-3add6a47ebb3",
+          "signature": "SENTINEL DOS abnormal SYN rate to a web service from one source"
+        }
+      },
+      {
+        "id": 291,
+        "incident_id": "INC-20261206-00cd8a",
+        "ts": 1796521476.651447,
+        "kind": "TRIAGED",
+        "actor": "correlator",
+        "detail": {
+          "proposed_action": "BLOCK_TCP_SOURCE_TO_SERVICE",
+          "reason": "exact drop of TCP ext1 -> web1:80 at s5 port 11"
+        }
+      },
+      {
+        "id": 292,
+        "incident_id": "INC-20261206-00cd8a",
+        "ts": 1796521476.651447,
+        "kind": "PENDING_APPROVAL",
+        "actor": "correlator",
+        "detail": {
+          "action_type": "BLOCK_TCP_SOURCE_TO_SERVICE",
+          "duration_s": 30,
+          "expires_if_undecided_at": 1796521776.651447,
+          "request_id": "ed015e03-feca-4f18-bcf6-86ae432c2da0"
+        }
+      },
+      {
+        "id": 296,
+        "incident_id": "INC-20261206-00cd8a",
+        "ts": 1796521481.0812376,
+        "kind": "CORRELATED",
+        "actor": "detector:threshold",
+        "detail": {
+          "event_id": "0dcc7888-b833-418e-838c-cc21c22049eb",
+          "note": "new detector fused into the incident",
+          "signature": "Threshold syn_anomaly: syn_rate_5 180.0, payload_ratio_5 0.0"
+        }
+      },
+      {
+        "id": 297,
+        "incident_id": "INC-20261206-00cd8a",
+        "ts": 1796521481.0813613,
+        "kind": "CORRELATED",
+        "actor": "detector:ml",
+        "detail": {
+          "event_id": "89b0a7c4-e999-49f7-b5aa-d0a53cb059fb",
+          "note": "new detector fused into the incident",
+          "signature": "Model rf-20261206T010159Z: SYN_ANOMALY (p=0.7067)"
+        }
+      },
+      {
+        "id": 298,
+        "incident_id": "INC-20261206-00cd8a",
+        "ts": 1796521486.1399379,
+        "kind": "REJECTED",
+        "actor": "operator",
+        "detail": {
+          "note": null,
+          "request_id": "ed015e03-feca-4f18-bcf6-86ae432c2da0",
+          "role": "operator"
+        }
+      }
+    ],
+    "alerts": [
+      {
+        "event_id": "9add50ba-2e2e-474e-9744-3add6a47ebb3",
+        "ts": 1796521475.865797,
+        "source": "suricata",
+        "classification": "SYN_ANOMALY",
+        "severity": "medium",
+        "signature": "SENTINEL DOS abnormal SYN rate to a web service from one source",
+        "src_ip": "172.16.50.10",
+        "dst_ip": "10.10.30.10",
+        "dst_port": 80,
+        "protocol": "TCP",
+        "confidence": null,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "c106b38e-e38f-4cb6-9622-3a0375db3ab0",
+        "evidence": {
+          "category": "Attempted Denial of Service",
+          "gid": 1,
+          "rev": 1,
+          "suricata_action": "allowed",
+          "flow_id": 903822293229414,
+          "src_host": "ext1",
+          "dst_host": "web1",
+          "app_proto": null,
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": 30
+            }
+          ]
+        }
+      },
+      {
+        "event_id": "0dcc7888-b833-418e-838c-cc21c22049eb",
+        "ts": 1796521481.0812376,
+        "source": "detector",
+        "classification": "SYN_ANOMALY",
+        "severity": "medium",
+        "signature": "Threshold syn_anomaly: syn_rate_5 180.0, payload_ratio_5 0.0",
+        "src_ip": "172.16.50.10",
+        "dst_ip": "10.10.30.10",
+        "dst_port": 80,
+        "protocol": null,
+        "confidence": null,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "c106b38e-e38f-4cb6-9622-3a0375db3ab0",
+        "evidence": {
+          "window_end": 1796521480,
+          "detector": "threshold:syn_anomaly",
+          "sensors": [
+            "mir-s0"
+          ],
+          "features": {
+            "pps_5": 540.0,
+            "bps_5": 236160.0,
+            "mean_size_5": 54.6667,
+            "pps_std_5": 343.2346,
+            "tcp_share_5": 1.0,
+            "udp_share_5": 0.0,
+            "icmp_share_5": 0.0,
+            "syn_rate_5": 180.0,
+            "syn_ports_5": 1.0,
+            "synack_ratio_5": 1.0,
+            "rst_in_ratio_5": 0.0,
+            "rst_out_ratio_5": 1.0,
+            "payload_ratio_5": 0.0,
+            "icmp_req_rate_5": 0.0,
+            "icmp_reply_ratio_5": 1.0,
+            "udp_pps_5": 0.0,
+            "udp_bps_5": 0.0,
+            "n_dsts_5": 1.0,
+            "denied_5": 0.0,
+            "denied_dsts_5": 0.0,
+            "ssh_syn_5": 0.0,
+            "dst_syn_rate_5": 180.0,
+            "dst_syn_sources_5": 1.0,
+            "pps_30": 90.0,
+            "syn_rate_30": 30.0,
+            "syn_ports_30": 1.0,
+            "synack_ratio_30": 1.0,
+            "n_dsts_30": 1.0,
+            "denied_30": 0.0,
+            "denied_dsts_30": 0.0,
+            "ssh_syn_30": 0.0,
+            "icmp_req_rate_30": 0.0,
+            "udp_pps_30": 0.0,
+            "syn_120": 900.0,
+            "syn_ports_120": 1.0,
+            "n_dsts_120": 1.0,
+            "denied_dsts_120": 0.0
+          },
+          "thresholds": {
+            "syn_rate_5": {
+              "observed": 180.0,
+              "gte": 60.0,
+              "lte": null
+            },
+            "payload_ratio_5": {
+              "observed": 0.0,
+              "gte": null,
+              "lte": 0.3
+            }
+          },
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": null
+            }
+          ],
+          "src_host": "ext1",
+          "dst_host": "web1"
+        }
+      },
+      {
+        "event_id": "89b0a7c4-e999-49f7-b5aa-d0a53cb059fb",
+        "ts": 1796521481.0813613,
+        "source": "detector",
+        "classification": "SYN_ANOMALY",
+        "severity": "medium",
+        "signature": "Model rf-20261206T010159Z: SYN_ANOMALY (p=0.7067)",
+        "src_ip": "172.16.50.10",
+        "dst_ip": "10.10.30.10",
+        "dst_port": 80,
+        "protocol": null,
+        "confidence": 0.7067,
+        "copies": 1,
+        "capture_source_switch": "s0",
+        "test_run_id": "c106b38e-e38f-4cb6-9622-3a0375db3ab0",
+        "evidence": {
+          "window_end": 1796521480,
+          "detector": "ml:rf-20261206T010159Z",
+          "sensors": [
+            "mir-s0"
+          ],
+          "features": {
+            "pps_5": 540.0,
+            "bps_5": 236160.0,
+            "mean_size_5": 54.6667,
+            "pps_std_5": 343.2346,
+            "tcp_share_5": 1.0,
+            "udp_share_5": 0.0,
+            "icmp_share_5": 0.0,
+            "syn_rate_5": 180.0,
+            "syn_ports_5": 1.0,
+            "synack_ratio_5": 1.0,
+            "rst_in_ratio_5": 0.0,
+            "rst_out_ratio_5": 1.0,
+            "payload_ratio_5": 0.0,
+            "icmp_req_rate_5": 0.0,
+            "icmp_reply_ratio_5": 1.0,
+            "udp_pps_5": 0.0,
+            "udp_bps_5": 0.0,
+            "n_dsts_5": 1.0,
+            "denied_5": 0.0,
+            "denied_dsts_5": 0.0,
+            "ssh_syn_5": 0.0,
+            "dst_syn_rate_5": 180.0,
+            "dst_syn_sources_5": 1.0,
+            "pps_30": 90.0,
+            "syn_rate_30": 30.0,
+            "syn_ports_30": 1.0,
+            "synack_ratio_30": 1.0,
+            "n_dsts_30": 1.0,
+            "denied_30": 0.0,
+            "denied_dsts_30": 0.0,
+            "ssh_syn_30": 0.0,
+            "icmp_req_rate_30": 0.0,
+            "udp_pps_30": 0.0,
+            "syn_120": 900.0,
+            "syn_ports_120": 1.0,
+            "n_dsts_120": 1.0,
+            "denied_dsts_120": 0.0
+          },
+          "captures": [
+            {
+              "iface": "mir-s0",
+              "switch": "s0",
+              "vlan": null
+            }
+          ],
+          "src_host": "ext1",
+          "dst_host": "web1"
+        }
+      }
+    ],
+    "actions": [
+      {
+        "seq": 28,
+        "request_id": "ed015e03-feca-4f18-bcf6-86ae432c2da0",
+        "incident_id": "INC-20261206-00cd8a",
+        "action_type": "BLOCK_TCP_SOURCE_TO_SERVICE",
+        "status": "REJECTED",
+        "scope": {
+          "src_ip": "172.16.50.10",
+          "dst_ip": "10.10.30.10",
+          "proto": "tcp",
+          "dst_port": 80,
+          "src_host": "ext1",
+          "dst_host": "web1",
+          "switch": "s5",
+          "in_port": 11
+        },
+        "target_dpid": "0000000000000015",
+        "duration_s": 30,
+        "reason": "exact drop of TCP ext1 -> web1:80 at s5 port 11",
+        "origin": "correlation:SYN_ANOMALY",
+        "requested_by": "correlator",
+        "created_at": 1796521476.651447,
+        "decided_by": "operator",
+        "decided_at": 1796521486.1392586,
+        "decision_note": null,
+        "applying_at": null,
+        "verified_at": null,
+        "expires_at": null,
+        "ended_at": 1796521486.1392586,
+        "cookie": null,
+        "priority": null,
+        "rollback_token": "b6e8e2d8fde4e869",
+        "policy_version": "sha256:0b2fcea64f7fe3fd",
+        "attempts": 0,
+        "error": null,
+        "evidence": {}
+      }
+    ],
+    "measures": {
+      "test_run_id": "c106b38e-e38f-4cb6-9622-3a0375db3ab0",
+      "scenario_id": "A04",
+      "run_status": "done",
+      "time_to_detect_s": 0.37
+    }
+  },
+  "counts": {
+    "open": 3,
+    "pending_approval": 1,
+    "active_actions": 0,
+    "closed_24h": 59,
+    "opened_24h": 62
+  },
+  "action_outcomes": {
+    "EXPIRED": 2,
+    "PENDING_APPROVAL": 1,
+    "PENDING_EXPIRED": 24,
+    "REJECTED": 2
+  },
+  "config": {
+    "quiet_close_s": 120,
+    "min_severity": "medium",
+    "escalate_after_alerts": 10,
+    "escalate_after_targets": 2,
+    "responses": {
+      "ICMP_FLOOD": "BLOCK_ICMP_PAIR",
+      "SYN_ANOMALY": "BLOCK_TCP_SOURCE_TO_SERVICE",
+      "BRUTE_FORCE": "BLOCK_TCP_SOURCE_TO_SERVICE",
+      "DISTRIBUTED_LOAD": "BLOCK_TCP_SOURCE_TO_SERVICE"
+    },
+    "default_timeout_s": 30,
+    "max_timeout_s": 60,
+    "pending_approval_ttl_s": 300,
+    "cooldown_s": 120,
+    "critical_targets": [
+      "10.10.10.1",
+      "10.10.20.1",
+      "10.10.30.1",
+      "10.10.30.53",
+      "10.10.40.1",
+      "10.10.40.10",
+      "10.10.40.20",
+      "172.16.50.1",
+      "192.168.56.10",
+      "192.168.56.20"
+    ],
+    "enabled_actions": [
+      "ALERT_ONLY",
+      "BLOCK_ICMP_PAIR",
+      "BLOCK_TCP_SOURCE_TO_SERVICE"
+    ]
+  },
+  "incidents_total": 62,
+  "incidents_by_class": {
+    "AVAILABILITY": 13,
+    "BRUTE_FORCE": 4,
+    "DISTRIBUTED_LOAD": 11,
+    "ICMP_FLOOD": 5,
+    "LATERAL_MOVEMENT": 4,
+    "PORT_SCAN": 7,
+    "SIGNATURE": 4,
+    "SYN_ANOMALY": 11,
+    "UDP_ANOMALY": 3
+  },
+  "incidents_by_proposal": {
+    "ALERT_ONLY": 34,
+    "BLOCK_ICMP_PAIR": 5,
+    "BLOCK_TCP_SOURCE_TO_SERVICE": 23
+  }
+}

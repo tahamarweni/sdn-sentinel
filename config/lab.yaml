@@ -1,0 +1,115 @@
+# =============================================================================
+# Enterprise SDN Sentinel V2 — single source of truth for the lab.
+# Validated by sentinel.config.schema (extra keys are rejected).
+# No IP, DPID or port may be hard-coded in program logic: read them from here.
+# =============================================================================
+schema_version: 1
+
+lab:
+  name: enterprise-sdn-sentinel
+  profile: full            # full | lite
+
+platform:
+  provider: aws
+  region: eu-north-1
+  time_source: amazon-time-sync
+
+management:
+  cidr: 192.168.56.0/24
+  vm1: {name: sdn-network, mgmt_ip: 192.168.56.10}
+  vm2: {name: sdn-security, mgmt_ip: 192.168.56.20}
+  controller: {host: 192.168.56.20, port: 6653, allowed_from: [192.168.56.10]}
+  soc: {bind: 127.0.0.1, port: 8502}
+  lab_agent: {host: 192.168.56.10, port: 8700, allowed_from: [192.168.56.20]}
+
+openflow:
+  version: "1.3"
+  stats_interval_s: 5
+  # Core preference: paths through s0 cost 1 per hop, through s6 cost 10.
+  default_link_cost: 1
+
+# -----------------------------------------------------------------------------
+# Switches (DPID = 16 hex chars). Topology is NOT inferred from DPID order.
+# -----------------------------------------------------------------------------
+switches:
+  - {name: s0, dpid: "0000000000000001", role: core, description: "Core A (preferred)"}
+  - {name: s6, dpid: "0000000000000002", role: core, description: "Core B (backup)"}
+  - {name: s1, dpid: "0000000000000011", role: access, description: "Users access"}
+  - {name: s2, dpid: "0000000000000012", role: access, description: "Servers access + r1 trunk"}
+  - {name: s3, dpid: "0000000000000013", role: access, description: "DMZ access"}
+  - {name: s4, dpid: "0000000000000014", role: access, description: "Admin access"}
+  - {name: s5, dpid: "0000000000000015", role: access, description: "External (simulated) access"}
+
+# -----------------------------------------------------------------------------
+# Inter-switch links. Port numbers are assigned at creation and verified against
+# the switches' own port descriptions by the controller.
+# Access switches: port 1 -> s0, port 2 -> s6. Cores: port N -> sN, port 6 -> other core.
+# -----------------------------------------------------------------------------
+links:
+  - {id: s0-s1, a: {switch: s0, port: 1}, b: {switch: s1, port: 1}, cost: 1}
+  - {id: s0-s2, a: {switch: s0, port: 2}, b: {switch: s2, port: 1}, cost: 1}
+  - {id: s0-s3, a: {switch: s0, port: 3}, b: {switch: s3, port: 1}, cost: 1}
+  - {id: s0-s4, a: {switch: s0, port: 4}, b: {switch: s4, port: 1}, cost: 1}
+  - {id: s0-s5, a: {switch: s0, port: 5}, b: {switch: s5, port: 1}, cost: 1}
+  - {id: s6-s1, a: {switch: s6, port: 1}, b: {switch: s1, port: 2}, cost: 10}
+  - {id: s6-s2, a: {switch: s6, port: 2}, b: {switch: s2, port: 2}, cost: 10}
+  - {id: s6-s3, a: {switch: s6, port: 3}, b: {switch: s3, port: 2}, cost: 10}
+  - {id: s6-s4, a: {switch: s6, port: 4}, b: {switch: s4, port: 2}, cost: 10}
+  - {id: s6-s5, a: {switch: s6, port: 5}, b: {switch: s5, port: 2}, cost: 10}
+  # Optional core interconnect (test link). Disabled by default; never creates a
+  # loop because forwarding follows controller-computed paths, not flooding.
+  - {id: s0-s6, a: {switch: s0, port: 6}, b: {switch: s6, port: 6}, cost: 5, enabled: false}
+
+# -----------------------------------------------------------------------------
+# Zones (VLAN segmentation is enforced from phase 2).
+# -----------------------------------------------------------------------------
+zones:
+  - {name: USERS, vlan: 10, subnet: 10.10.10.0/24, gateway: 10.10.10.1, access_switch: s1}
+  - {name: SERVERS, vlan: 20, subnet: 10.10.20.0/24, gateway: 10.10.20.1, access_switch: s2}
+  - {name: DMZ, vlan: 30, subnet: 10.10.30.0/24, gateway: 10.10.30.1, access_switch: s3}
+  - {name: ADMIN, vlan: 40, subnet: 10.10.40.0/24, gateway: 10.10.40.1, access_switch: s4}
+  - {name: EXTERNAL, vlan: 50, subnet: 172.16.50.0/24, gateway: 172.16.50.1, access_switch: s5, simulated: true}
+  # Diagnostic zone spanning two access switches: proves core forwarding and
+  # failover before VLAN routing exists (spec phase 1). Never routed.
+  - {name: TEST, vlan: 99, subnet: 10.10.99.0/24, gateway: null, access_switch: null, diagnostic: true}
+
+# -----------------------------------------------------------------------------
+# Hosts. MAC addresses are derived deterministically from the IPv4 address
+# (02:00:<ip bytes>) unless given explicitly. Host ports start at 11.
+# -----------------------------------------------------------------------------
+hosts:
+  - {name: u1, zone: USERS, ip: 10.10.10.11, switch: s1, port: 11, role: workstation}
+  - {name: u2, zone: USERS, ip: 10.10.10.12, switch: s1, port: 12, role: workstation}
+  - {name: u3, zone: USERS, ip: 10.10.10.13, switch: s1, port: 13, role: workstation}
+  - {name: app1, zone: SERVERS, ip: 10.10.20.10, switch: s2, port: 11, role: app-server, services: [http:80, ssh:22]}
+  - {name: db1, zone: SERVERS, ip: 10.10.20.20, switch: s2, port: 12, role: database, services: [postgres:5432, ssh:22]}
+  - {name: backup1, zone: SERVERS, ip: 10.10.20.30, switch: s2, port: 13, role: backup, services: [ssh:22]}
+  - {name: web1, zone: DMZ, ip: 10.10.30.10, switch: s3, port: 11, role: web-server, services: [http:80, https:443, ssh:22]}
+  - {name: dns1, zone: DMZ, ip: 10.10.30.53, switch: s3, port: 12, role: dns, services: [dns:53/udp, dns:53/tcp]}
+  - {name: admin1, zone: ADMIN, ip: 10.10.40.10, switch: s4, port: 11, role: admin-workstation}
+  - {name: monitor1, zone: ADMIN, ip: 10.10.40.20, switch: s4, port: 12, role: monitoring}
+  - {name: ext1, zone: EXTERNAL, ip: 172.16.50.10, switch: s5, port: 11, role: external-client}
+  - {name: ext2, zone: EXTERNAL, ip: 172.16.50.11, switch: s5, port: 12, role: external-client}
+  - {name: t1, zone: TEST, ip: 10.10.99.11, switch: s1, port: 20, role: probe}
+  - {name: t2, zone: TEST, ip: 10.10.99.12, switch: s5, port: 20, role: probe}
+
+# Router / firewall: Linux namespace with one 802.1Q sub-interface per routed
+# zone (r1-eth0.<vlan>, address = zone gateway) and an nftables forward chain
+# generated from config/policies.yaml. All sub-interfaces share the MAC below.
+router:
+  name: r1
+  switch: s2
+  port: 3
+  mac: "02:01:00:00:00:01"
+  trunk_vlans: [10, 20, 30, 40, 50]
+
+# Passive collection (phase 4): an OVS mirror on each core copies every frame
+# into a GRE tunnel (one key per core) to a dedicated gretap interface on VM2,
+# where Suricata listens. The original traffic never transits VM2. Both cores
+# are always mirrored: the backup sensor carries traffic only during failover.
+collection:
+  transport: gre
+  mirror_port: 99
+  tunnels:
+    - {switch: s0, key: 100, vm2_iface: mir-s0, enabled: true}
+    - {switch: s6, key: 106, vm2_iface: mir-s6, enabled: true}

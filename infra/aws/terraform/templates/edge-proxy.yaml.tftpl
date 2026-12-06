@@ -1,0 +1,72 @@
+#cloud-config
+# DMZ reverse proxy: TLS termination (Let's Encrypt) + security headers.
+# Holds no application secret. Forwards to oauth2-proxy on VM2.
+hostname: sdn-sentinel-edge
+timezone: Etc/UTC
+write_files:
+  - path: /etc/sdn-sentinel/Caddyfile
+    content: |
+      {
+%{ if acme_email != "" ~}
+        email ${acme_email}
+%{ endif ~}
+        servers {
+          protocols h1 h2
+        }
+      }
+
+%{ if legacy != "" ~}
+      ${legacy} {
+        redir https://${hostname}{uri} permanent
+      }
+
+%{ endif ~}
+      ${hostname} {
+        encode zstd gzip
+
+        header {
+          Strict-Transport-Security "max-age=31536000; includeSubDomains"
+          X-Content-Type-Options    "nosniff"
+          X-Frame-Options           "DENY"
+          Referrer-Policy           "strict-origin-when-cross-origin"
+          Permissions-Policy        "camera=(), microphone=(), geolocation=()"
+          -Server
+        }
+
+        # Reject oversized request bodies early (API payloads are small).
+        request_body {
+          max_size 2MB
+        }
+
+        reverse_proxy ${upstream} {
+          header_up X-Forwarded-Proto https
+          transport http {
+            dial_timeout 5s
+          }
+        }
+
+        log {
+          output file /var/log/caddy/access.log {
+            roll_size 20MiB
+            roll_keep 5
+          }
+          format json
+        }
+      }
+
+  - path: /usr/local/sbin/edge-bootstrap.sh
+    permissions: "0755"
+    content: |
+      #!/bin/bash
+      # Waits for egress (EIP association can briefly interrupt it), then installs Caddy.
+      set -u
+      export DEBIAN_FRONTEND=noninteractive
+      for i in $(seq 1 60); do apt-get update -q && break; echo "apt not reachable yet ($i)"; sleep 10; done
+      for i in $(seq 1 5); do apt-get install -y -q caddy && break; sleep 10; done
+      install -d -o caddy -g caddy /var/log/caddy
+      cp /etc/sdn-sentinel/Caddyfile /etc/caddy/Caddyfile
+      systemctl enable --now caddy
+      systemctl restart caddy
+
+runcmd:
+  - [bash, /usr/local/sbin/edge-bootstrap.sh]

@@ -1,0 +1,14 @@
+/var/log/sentinel/suricata/eve.json /var/log/sentinel/suricata/suricata.log {
+    daily
+    rotate 7
+    maxsize 200M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    create 0640 root sentinel
+    sharedscripts
+    postrotate
+        systemctl kill -s HUP sentinel-suricata.service >/dev/null 2>&1 || true
+    endscript
+}
