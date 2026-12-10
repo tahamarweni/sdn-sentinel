@@ -823,6 +823,98 @@ const post = <T,>(path: string, body: unknown) =>
     headers: { "Content-Type": "application/json" },
   });
 
+// ------------------------------------------------------------------ CRM
+export type CrmTier = "GOLD" | "SILVER" | "BRONZE";
+export type CrmStatus = "ACTIVE" | "ONBOARDING" | "PROSPECT" | "CHURNED";
+export type CrmKind = "CALL" | "EMAIL" | "MEETING" | "NOTE" | "INCIDENT_NOTICE";
+
+export interface CrmClientInput {
+  name: string;
+  sector: string;
+  tier: CrmTier;
+  status: CrmStatus;
+  contact_name: string;
+  contact_email: string;
+  contact_phone: string | null;
+  zones: string[];
+  assets: string[];
+  contract_value_eur: number;
+  notes: string;
+}
+
+export interface CrmClient extends CrmClientInput {
+  client_id: number;
+  sla_response_min: number;
+  created_at: number;
+  updated_at: number;
+  created_by: string;
+  open_incidents?: number;
+  incidents_30d?: number;
+  last_incident_at?: number | null;
+  last_contact_at?: number | null;
+  health?: "healthy" | "at_risk" | "critical" | "n/a";
+}
+
+export interface CrmInteraction {
+  interaction_id: number;
+  client_id: number;
+  ts: number;
+  kind: CrmKind;
+  summary: string;
+  incident_id: string | null;
+  author: string;
+  client_name?: string;
+}
+
+export interface CrmIncident {
+  incident_id: string;
+  classification: string;
+  src_ip: string | null;
+  src_host: string | null;
+  target_zone: string | null;
+  targets: string[];
+  severity: string;
+  state: string;
+  opened_at: number;
+  last_alert_at: number;
+  alert_count: number;
+  is_synthetic: boolean;
+  relation: "source" | "target";
+  notified: boolean;
+}
+
+export interface CrmClientList {
+  clients: CrmClient[];
+  kpis: {
+    clients: number;
+    active: number;
+    prospects: number;
+    affected_now: number;
+    contract_value_eur: number;
+    pipeline_value_eur: number;
+  };
+}
+
+export interface CrmClientDetail {
+  client: CrmClient;
+  interactions: CrmInteraction[];
+  incidents: CrmIncident[];
+  assets: { name: string; ip: string | null }[];
+}
+
+export interface CrmCatalog {
+  zones: { name: string; subnet: string; vlan: number }[];
+  hosts: { name: string; zone: string; ip: string; role: string }[];
+  tiers: Record<CrmTier, number>;
+}
+
+const send = <T,>(method: "PATCH" | "DELETE", path: string, body?: unknown) =>
+  request<T>(path, {
+    method,
+    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { "Content-Type": "application/json" },
+  });
+
 // ------------------------------------------------------------------ documentation
 export interface DocMeta {
   id: string;
@@ -939,6 +1031,15 @@ export const api = {
       body,
     ),
   detEvaluation: (id: string) => request<EvaluationReport>(`/api/v1/detection/evaluations/${encodeURIComponent(id)}`),
+  crmClients: () => request<CrmClientList>("/api/v1/crm/clients"),
+  crmClient: (id: number) => request<CrmClientDetail>(`/api/v1/crm/clients/${id}`),
+  crmCatalog: () => request<CrmCatalog>("/api/v1/crm/catalog"),
+  crmActivity: () => request<CrmInteraction[]>("/api/v1/crm/interactions?limit=15"),
+  crmCreate: (c: CrmClientInput) => post<CrmClient>("/api/v1/crm/clients", c),
+  crmUpdate: (id: number, c: Partial<CrmClientInput>) => send<CrmClient>("PATCH", `/api/v1/crm/clients/${id}`, c),
+  crmDelete: (id: number) => send<{ deleted: number }>("DELETE", `/api/v1/crm/clients/${id}`),
+  crmLog: (id: number, e: { kind: CrmKind; summary: string; incident_id?: string }) =>
+    post<CrmInteraction>(`/api/v1/crm/clients/${id}/interactions`, e),
   docs: () => request<DocsIndex>("/api/v1/docs"),
   doc: (id: string) => request<DocPage>(`/api/v1/docs/${encodeURIComponent(id)}`),
   docSearch: (q: string) =>

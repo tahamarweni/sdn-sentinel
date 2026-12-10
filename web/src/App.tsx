@@ -32,6 +32,7 @@ const Documentation = lazy(() =>
   import("./pages/Documentation").then((m) => ({ default: m.Documentation })),
 );
 const DocReader = lazy(() => import("./pages/Documentation").then((m) => ({ default: m.DocReader })));
+const Clients = lazy(() => import("./pages/Clients").then((m) => ({ default: m.Clients })));
 const Topology = lazy(() => import("./pages/Topology").then((m) => ({ default: m.Topology })));
 
 export function App() {
@@ -76,6 +77,14 @@ export function App() {
           element={
             <Suspense fallback={<p className="text-sm text-ink-3">Loading incident response…</p>}>
               <IncidentResponse />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/clients"
+          element={
+            <Suspense fallback={<p className="text-sm text-ink-3">Loading clients…</p>}>
+              <Clients />
             </Suspense>
           }
         />

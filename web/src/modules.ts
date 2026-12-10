@@ -2,6 +2,7 @@ import type { LucideIcon } from "lucide-react";
 import {
   Activity,
   BookOpen,
+  Briefcase,
   FlaskConical,
   LayoutDashboard,
   Network,
@@ -31,6 +32,7 @@ export const MODULES: ModuleDef[] = [
   { id: "segmentation", path: "/segmentation", title: "Segmentation", summary: "Zone matrix, r1 firewall rules with live hits and policy conformance tests.", icon: ShieldCheck, phase: 2, live: true },
   { id: "events", path: "/events", title: "Security Events", summary: "Suricata and controller alerts, GRE capture sensors, labelled detection tests.", icon: ShieldAlert, phase: 4, live: true },
   { id: "incidents", path: "/incidents", title: "Incident Response", summary: "Correlated incidents, human approval, verified OpenFlow mitigations.", icon: Siren, phase: 6, live: true },
+  { id: "clients", path: "/clients", title: "Clients (CRM)", summary: "Managed-SOC customers, the incidents that affect them in real time, SLAs and contact history.", icon: Briefcase, phase: 8, live: true },
   { id: "network", path: "/network", title: "OpenFlow & Traffic", summary: "Per-switch and per-port throughput, flow tables, metric freshness.", icon: Activity, phase: 4, live: true },
   { id: "resilience", path: "/resilience", title: "Resilience Lab", summary: "Measured F01–F03 failure campaigns: detection, failover, loops and recovery timelines.", icon: Zap, phase: 3, live: true },
   { id: "experiments", path: "/experiments", title: "Detection Lab", summary: "Behavioural detectors, labelled dataset campaigns, grouped CV and a once-only holdout evaluation.", icon: FlaskConical, phase: 5, live: true },
